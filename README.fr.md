@@ -57,7 +57,7 @@ Pour comparer avec TypeScript, exécuter `mise exec -- pnpm run typecheck:tsc`.
 | `extension:reload` | Reconstruire, tester et réactiver |
 | `extension:status`, `extension:logs` | Vérifier le chargement et consulter les journaux |
 | `extension:disable`, `extension:uninstall` | Désactiver ou retirer les fichiers en gardant les positions |
-| `deps:check`, `deps:update` | Consulter ou appliquer les mises à jour avec Taze |
+| `deps:check`, `deps:update` | Vérifier ou mettre à jour les outils, paquets npm et actions GitHub |
 
 Le test en session nécessite GTK 3, XWayland et la méthode Eval de Cinnamon. Il crée
 des données temporaires de position puis réactive l’extension. Le test vérifie la
@@ -99,6 +99,25 @@ Il lance deux clients GTK, déplace leurs fenêtres et émet le signal de fin de
 dans ce bureau privé. Après désactivation et réactivation de l’extension, il rouvre les deux
 clients et compare identité, écran, position et dimensions. Aucun historique réel requis.
 Cette simulation logicielle ne teste pas le pointeur physique ni le rendu multi-GPU.
+
+### Maintenance des dépendances
+
+Lancer `mise run --continue-on-error deps:check` pour voir toutes les mises à jour.
+La commande `mise run deps:update` applique aussi les versions majeures.
+Examiner les changements et lancer `mise run quality:project` avant tout commit.
+Pour cibler un outil, ajouter `:mise`, `:pnpm` ou `:actions` à chaque tâche.
+
+- mise vérifie les outils du projet et synchronise les versions de Node dans la CI
+  et de pnpm dans package.json lors des mises à jour.
+- Taze vérifie les paquets de développement et attend 24 h avant leur mise à jour.
+- Arbitre conserve chaque SHA en entier et les versions en commentaire.
+
+La tâche `mise run audit` combine `audit:secrets` (Betterleaks sur les fichiers
+du projet) et `audit:dependencies` (OSV-Scanner sur pnpm-lock.yaml).
+Le hook de pré-commit vérifie les fichiers indexés en local. Les contrôles réseau
+restent séparés des hooks. Le [workflow de maintenance](.github/workflows/maintenance.yml)
+s’exécute le lundi à 07 h 27 UTC ou sur demande. Il signale les alertes par un
+échec et ne modifie aucun fichier du dépôt.
 
 ### Outils de développement
 

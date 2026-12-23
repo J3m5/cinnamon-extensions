@@ -12,3 +12,7 @@ packageExtensions:
   "@ts-for-gir/cli@5.6.0":
     dependencies:
       typescript: "6.0.3"
+
+# Remove when typed-rest-client stops pinning qs to 6.15.1.
+overrides:
+  "typed-rest-client@2.3.1>qs": "6.17.2"

@@ -68,7 +68,7 @@ Run the following tasks with `mise run <task>`.
 | `extension:reload` | Rebuild, test and reactivate the extension |
 | `extension:status`, `extension:logs` | Inspect loading and logs |
 | `extension:disable`, `extension:uninstall` | Disable or remove files while keeping positions |
-| `deps:check`, `deps:update` | Review or apply dependency updates with Taze |
+| `deps:check`, `deps:update` | Check or update project tools, npm packages and Actions |
 | `types:gir` | Generate experimental Muffin declarations and compare with tsrs |
 | `test:mutation` | Run Stryker on the geometry and history modules |
 
@@ -100,6 +100,24 @@ your desktop.
 [GitHub Actions](.github/workflows/ci.yml) runs on pushes to main and pull
 requests. It checks TypeScript, coverage and packaging on Ubuntu. Run the
 Cinnamon-specific checks on Mint before releasing.
+
+### Dependency maintenance
+
+Run `mise run --continue-on-error deps:check` to see all available updates.
+Use `mise run deps:update` to apply them, including major releases. Review
+the diff and run `mise run quality:project` before committing. For one scope,
+append `:mise`, `:pnpm` or `:actions` to either task.
+
+- mise checks tools declared in this repository. Updates synchronize the Node
+  version in CI and the pnpm version in package.json.
+- Taze checks pinned development packages. Updates wait 24 hours after release.
+- Arbitre checks GitHub Actions and preserves full commit pins and version comments.
+
+Run `mise run audit` for Betterleaks on project files and OSV-Scanner on
+pnpm-lock.yaml. Use `audit:secrets` or `audit:dependencies` individually.
+The pre-commit hook scans staged files locally. Network checks run separately
+[on Mondays at 07:27 UTC or on demand](.github/workflows/maintenance.yml).
+Findings fail the corresponding check. The workflow never writes updates.
 
 ### Specialized tools
 
