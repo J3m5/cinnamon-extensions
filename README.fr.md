@@ -70,11 +70,20 @@ restauration et la taille. Il ne reproduit pas une manipulation physique de la s
 commit. Avant envoi, chaque révision sortante distincte est extraite et testée séparément.
 Un changement de manifestes ou de verrous exige de vérifier les dépendances locales.
 
-`mise run ci:local` contrôle les fichiers de travail via le workflow local
-`ci/local.yml`. Arbitre utilise une copie temporaire, son bac à sable et un réseau
-désactivé. Il réutilise les dépendances pnpm installées avec le magasin virtuel global.
-Le workflow lance les vérifications Vite+, tsrs, les tests avec couverture, la compilation
-et les contrôles CJS du paquet. Il ne touche pas à la session Cinnamon.
+La commande `mise run ci:local` teste les fichiers de travail et
+`WM_REV=HEAD mise run ci:local` teste le dernier commit. Git appelle directement
+`scripts/ci.py --pre-push` et ignore les suppressions de branches ou de tags.
+
+Arbitre exécute [le workflow GitHub](.github/workflows/ci.yml) dans une copie
+temporaire sans réseau. Lancer `mise run install` pour alimenter le magasin
+et le cache de pnpm. Le lanceur vérifie le verrou original hors ligne et exige des
+manifestes et verrous identiques. Dans le bac à sable, pnpm utilise ce verrou vérifié
+pour installer les paquets depuis le magasin en lecture seule.
+
+Arbitre et GitHub exécutent `pnpm run check` (Vite+, tsrs, couverture, Knip
+et compilation) et créent le paquet. Arbitre utilise `WM_LOCAL` pour remplacer
+la préparation du runner GitHub par les outils locaux et ajouter les tests CJS
+et les contrats Cinnamon. Lancer `mise run test:nested` séparément pour le test graphique.
 
 ## Vérifier la compatibilité Cinnamon
 

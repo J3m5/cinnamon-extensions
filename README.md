@@ -91,15 +91,20 @@ Use `mise run hooks:uninstall` to remove them. hk checks staged files before
 commit. The pre-push hook checks each distinct outgoing tip in a separate copy.
 Review dependency changes and install matching dependencies before pushing.
 
-Run `mise run ci:local` to check the working tree. Arbitre executes
-[the local workflow](ci/local.yml) in a temporary sandbox with networking
-disabled. It reuses the pnpm global virtual store and checks Vite+, tsrs,
-coverage, the build, native API contracts and CJS integration without touching
-your desktop.
+Run `mise run ci:local` on your working tree or `WM_REV=HEAD mise run ci:local`
+on the current commit. Git calls `scripts/ci.py --pre-push` directly for pushes.
+It ignores deleted refs and tests each distinct outgoing tip once.
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pushes to main and pull
-requests. It checks TypeScript, coverage and packaging on Ubuntu. Run the
-Cinnamon-specific checks on Mint before releasing.
+Arbitre runs [the GitHub workflow](.github/workflows/ci.yml) with networking
+disabled in a temporary sandbox. Run `mise run install` first to populate the
+pnpm store and policy cache. The launcher checks the original lockfile offline
+and requires matching manifests and locks. Inside the sandbox, pnpm installs
+from the read-only store using that verified lockfile.
+
+Both environments run `pnpm run check` (Vite+, tsrs, coverage, Knip and build)
+and package the extension. Arbitre sets `WM_LOCAL` to skip GitHub provisioning
+and run the Cinnamon contracts and CJS tests. Run `mise run test:nested`
+separately for a graphical session.
 
 ### Dependency maintenance
 

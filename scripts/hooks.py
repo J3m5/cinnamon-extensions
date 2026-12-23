@@ -4,7 +4,7 @@ import subprocess as sp
 import sys
 
 hooks = {
-    "pre-push": "mise exec -- /usr/bin/python3 scripts/prepush.py",
+    "pre-push": "mise exec -- /usr/bin/python3 scripts/ci.py --pre-push",
     "pre-commit": "mise exec -- hk run pre-commit",
 }
 for event, command in hooks.items():
@@ -15,7 +15,10 @@ for event, command in hooks.items():
         capture_output=True,
         check=False,
     ).stdout.splitlines()
-    if values and values != [command]:
+    legacy = event == "pre-push" and values == [
+        "mise exec -- /usr/bin/python3 scripts/prepush.py"
+    ]
+    if values and values != [command] and not legacy:
         raise SystemExit("Existing custom hook: " + key)
     if sys.argv[1] == "install":
         sp.run(["git", "config", "--local", key + ".command", command], check=True)

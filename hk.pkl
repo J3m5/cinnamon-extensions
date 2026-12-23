@@ -18,7 +18,7 @@ local checks = new Mapping<String, hk.Step> {
     }
   }
   ["workflows"] {
-    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", "ci/*.yml")
+    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
     batch = true
     diagnostic_format = "sarif"
     check = new hk.CommandSpec {
@@ -46,13 +46,6 @@ hooks {
           command = "pnpm exec vp lint -- {{files}}"
           effect = "read"
         }
-      }
-    }
-  }
-  ["pre-push"] {
-    steps {
-      ["ci"] {
-        check = "mise run ci:local"
       }
     }
   }
