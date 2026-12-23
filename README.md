@@ -92,7 +92,7 @@ before commit and passes the outgoing refs to `ci:push` before pushing.
 
 - `mise run ci:local` checks a temporary copy of your working files, including
   uncommitted changes and non-ignored untracked files.
-- `WM_REV=HEAD mise run ci:local` checks a detached Git worktree for that commit.
+- `mise run ci:local --ref HEAD` checks a detached Git worktree for that commit.
   The push hook uses this mode once per distinct outgoing tip, skips deletions
   and removes each worktree even if a check fails.
 

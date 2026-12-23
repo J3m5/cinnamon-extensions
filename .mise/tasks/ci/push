@@ -10,5 +10,5 @@ while read -r local_ref oid remote_ref remote_oid; do
   commit=$(git rev-parse --verify --end-of-options "$oid^{commit}")
   [[ -z ${seen[$commit]:-} ]] || continue
   seen[$commit]=1
-  WM_REV="$commit" mise run ci:local </dev/null
+  mise run ci:local --ref "$commit" </dev/null
 done

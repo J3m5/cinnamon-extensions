@@ -71,7 +71,7 @@ avant commit et transmet les références sortantes à `ci:push` avant envoi.
 
 - `mise run ci:local` teste une copie temporaire des fichiers de travail, y compris
   les modifications locales et les fichiers non suivis que Git n’ignore pas.
-- `WM_REV=HEAD mise run ci:local` teste ce commit dans un worktree Git détaché.
+- `mise run ci:local --ref HEAD` teste ce commit dans un worktree Git détaché.
   Le hook utilise ce mode une fois par commit de tête distinct, ignore les suppressions
   et retire chaque worktree même en cas d’échec.
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Run GitHub CI offline on working files or WM_REV"
+#MISE description="Run GitHub CI offline on working files or a Git revision"
+#USAGE flag "--ref <ref>" help="Check a commit, branch or tag in a detached worktree" env="WM_REV"
+#USAGE complete "ref" run="git for-each-ref --format='%(refname:short)' refs/heads refs/tags"
 set -euo pipefail
 
 tmp=$(mktemp -d)
@@ -15,8 +17,8 @@ trap 'exit 130' INT TERM HUP
 
 args=()
 revision=working-tree
-if [[ -n ${WM_REV:-} ]]; then
-  revision=$(git rev-parse --verify --end-of-options "$WM_REV^{commit}")
+if [[ -n ${usage_ref:-} ]]; then
+  revision=$(git rev-parse --verify --end-of-options "${usage_ref}^{commit}")
   git -c core.hooksPath=/dev/null worktree add --quiet --detach "$work" "$revision"
   for file in pnpm-lock.yaml package.json pnpm-workspace.yaml mise.lock; do
     cmp "$file" "$work/$file" || exit 1
