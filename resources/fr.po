@@ -1,0 +1,16 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Restore window positions without resizing them"
+msgstr "Restaurer la position des fenêtres sans les redimensionner"
+
+msgid "Restore the original monitor when available"
+msgstr "Restaurer l’écran d’origine s’il est disponible"
+
+msgid "Leave additional windows of the same application in place"
+msgstr "Conserver la position des fenêtres supplémentaires de la même application"
+
+msgid "Excluded application IDs or classes, separated by commas"
+msgstr "Identifiants ou classes à exclure, séparés par des virgules"

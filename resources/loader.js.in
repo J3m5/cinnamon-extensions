@@ -1,0 +1,60 @@
+// Cinnamon loads top-level functions from extension.js, not Node exports.
+const GLib = imports.gi.GLib;
+const Gio = imports.gi.Gio;
+const Meta = imports.gi.Meta;
+const Settings = imports.ui.settings;
+let uuid;
+let settings;
+let stop;
+
+function init(metadata) {
+    uuid = metadata.uuid;
+}
+
+function readState(file) {
+    if (!file.query_exists(null)) return "[]";
+    const [, bytes] = file.load_contents(null);
+    return new TextDecoder().decode(bytes);
+}
+
+function writeState(directory, file, value) {
+    if (GLib.mkdir_with_parents(directory, 0o700) !== 0)
+        throw new Error("Cannot create Window Memory state directory");
+    file.replace_contents(new TextEncoder().encode(value), null, false,
+        Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+}
+
+function enable() {
+    if (stop) return;
+    const directory = GLib.build_filenamev([GLib.get_user_state_dir(), uuid]);
+    const file = Gio.File.new_for_path(GLib.build_filenamev([directory, "positions.json"]));
+    settings = new Settings.ExtensionSettings({}, uuid);
+    try {
+        stop = WindowMemory.start({
+            desktop: global,
+            normal: Meta.WindowType.NORMAL,
+            settings,
+            read: () => readState(file),
+            write: value => writeState(directory, file, value),
+            report: error => global.logError(error, uuid),
+            delay: callback => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
+                callback();
+                return GLib.SOURCE_REMOVE;
+            }),
+            cancel: id => GLib.source_remove(id),
+        });
+    } catch (error) {
+        disable();
+        throw error;
+    }
+}
+
+function disable() {
+    try {
+        if (stop) stop();
+    } finally {
+        stop = null;
+        if (settings) settings.finalize();
+        settings = null;
+    }
+}

@@ -1,0 +1,33 @@
+[files]
+extend-exclude = [".git", "mise.lock", "pnpm-lock.yaml"]
+ignore-hidden = false
+
+[default.extend-words]
+arbitre = "arbitre"
+gir = "gir"
+
+[type.fr-docs]
+extend-glob = ["README.fr.md"]
+
+[type.fr-docs.extend-words]
+commandes = "commandes"
+persistance = "persistance"
+projet = "projet"
+restauration = "restauration"
+sur = "sur"
+visibles = "visibles"
+certains = "certains"
+classe = "classe"
+contient = "contient"
+effet = "effet"
+calculs = "calculs"
+fonctions = "fonctions"
+distincte = "distincte"
+manifestes = "manifestes"
+copie = "copie"
+comparaison = "comparaison"
+moteur = "moteur"
+contrats = "contrats"
+fixe = "fixe"
+servent = "servent"
+pointeur = "pointeur"

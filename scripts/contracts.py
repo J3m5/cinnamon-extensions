@@ -1,0 +1,91 @@
+"""Check only the Muffin and Cinnamon API used by Window Memory."""
+
+import os
+import re
+import sys
+import sysconfig
+from pathlib import Path
+
+lib = Path("/usr/lib") / sysconfig.get_config_var("MULTIARCH")
+paths = os.pathsep.join(str(lib / name) for name in ("muffin", "cinnamon"))
+if os.getenv("GI_TYPELIB_PATH") != paths or os.getenv("LD_LIBRARY_PATH") != paths:
+    os.execve(
+        sys.executable,
+        [sys.executable, __file__],
+        {
+            **os.environ,
+            "GI_TYPELIB_PATH": paths,
+            "LD_LIBRARY_PATH": paths,
+            "GSETTINGS_BACKEND": "memory",
+        },
+    )
+
+import gi
+
+gi.require_version("Meta", "0")
+gi.require_version("Cinnamon", "0.1")
+from gi.repository import Cinnamon, Meta
+
+methods = {
+    Meta.Window: {
+        "get_wm_class": "->utf8",
+        "get_wm_class_instance": "->utf8",
+        "get_gtk_application_id": "->utf8",
+        "get_frame_rect": "out:Meta.Rectangle->void",
+        "get_monitor": "->gint32",
+        "get_work_area_for_monitor": "gint32,out:Meta.Rectangle->void",
+        "get_window_type": "->Meta.WindowType",
+        "get_transient_for": "->Meta.Window",
+        "get_maximized": "->Meta.MaximizeFlags",
+        "is_fullscreen": "->gboolean",
+        "allows_move": "->gboolean",
+        "move_frame": "gboolean,gint32,gint32->void",
+    },
+    Meta.Display: {"get_n_monitors": "->gint32", "get_monitor_name": "gint32->utf8"},
+    Meta.WindowActor: {"get_meta_window": "->Meta.Window"},
+    Cinnamon.Global: {"get_window_actors": "->glist"},
+}
+signals = {
+    Meta.Display: {"grab-op-end": "Meta.Display,Meta.Window,Meta.GrabOp->void"},
+    Meta.Window: {"unmanaged": "->void"},
+    Cinnamon.WM: {"map": "Meta.WindowActor->void"},
+}
+
+
+def tag(info):
+    if info.get_tag_as_string() == "interface":
+        ref = info.get_interface()
+        return ref.get_namespace() + "." + ref.get_name()
+    return info.get_tag_as_string()
+
+
+def signature(info):
+    args = [
+        ("", "out:", "inout:")[int(arg.get_direction())] + tag(arg.get_type_info())
+        for arg in info.get_arguments()
+    ]
+    return ",".join(args) + "->" + tag(info.get_return_type())
+
+
+issues = []
+for kind, spec in (("methods", methods), ("signals", signals)):
+    for cls, expected in spec.items():
+        members = getattr(cls.__info__, "get_" + kind)()
+        actual = {
+            item.get_name(): signature(item)
+            for item in members
+            if item.get_name() in expected
+        }
+        for name, value in expected.items():
+            if actual.get(name) != value:
+                issues.append(
+                    f"{cls.__name__}.{name} expected {value}, got {actual.get(name)}"
+                )
+adapter = Path("src/types/cinnamon.d.ts").read_text()
+names = set(re.findall(r"readonly ([a-z]+_[a-z_]+): \(", adapter))
+checked = {name for spec in methods.values() for name in spec}
+if names != checked:
+    issues.append(f"Adapter/API method list mismatch: {names ^ checked}")
+if issues:
+    raise SystemExit("\n".join(issues))
+print(f"Verified {len(checked)} methods and 3 signals against Meta-0 and Cinnamon-0.1")

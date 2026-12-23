@@ -1,0 +1,17 @@
+{
+  "monitor": {
+    "type": "switch",
+    "default": true,
+    "description": "Restore the original monitor when available"
+  },
+  "skip-duplicates": {
+    "type": "switch",
+    "default": true,
+    "description": "Leave additional windows of the same application in place"
+  },
+  "exclude": {
+    "type": "entry",
+    "default": "",
+    "description": "Excluded application IDs or classes, separated by commas"
+  }
+}

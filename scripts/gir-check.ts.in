@@ -1,0 +1,12 @@
+import type Meta from "gi://Meta?version=0"
+import type { ClientWindow, Platform } from "./adapter.js"
+
+type Methods<T> = Omit<T, "connect" | "disconnect">
+type Display = Platform["desktop"]["display"]
+declare const win: Meta.Window
+declare const display: Meta.Display
+const client: Methods<Omit<ClientWindow, "get_transient_for">> = win
+const monitor: Methods<Display> = display
+const parent: Meta.Window | null = win.get_transient_for()
+declare const actor: Meta.WindowActor
+const clientOfActor: Meta.Window | null = actor.get_meta_window()

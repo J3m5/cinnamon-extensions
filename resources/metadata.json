@@ -1,0 +1,7 @@
+{
+  "uuid": "window-memory@j3m5",
+  "name": "Window Memory",
+  "description": "Restore window positions without resizing them",
+  "version": "0.1.0",
+  "cinnamon-version": ["6.8"]
+}

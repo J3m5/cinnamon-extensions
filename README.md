@@ -1,0 +1,116 @@
+# Window Memory
+
+[Français](README.fr.md)
+
+Window Memory is an experimental Cinnamon 6.8 extension for Wayland and XWayland.
+Drag a window by its title bar, close it and reopen it. The extension restores
+its position within the work area and keeps the size requested by the application.
+
+## Build and install
+
+On Linux Mint, install mise, Git, system Python with PyGObject, CJS and gettext.
+Review the project configuration before trusting it. From the repository root, run
+
+```sh
+mise trust
+mise install --locked
+mise run install
+mise run quality:project
+mise run package
+```
+
+The archive at `dist/window-memory@j3m5.zip` contains the extension, metadata,
+settings and French translation. To install and enable it for your account, run
+
+```sh
+mise run extension:install
+mise run extension:enable
+```
+
+Open **System Settings → Extensions → Window Memory** to change the defaults.
+Restoring the original monitor and protecting additional windows are enabled
+by default. To exclude applications, enter comma-separated window classes or
+instance identifiers.
+
+## Behavior and limitations
+
+- Muffin signals the end of an interactive move. Programmatic moves and some
+  keyboard shortcuts may bypass this signal.
+- The last saved position wins for each class and instance pair. By default,
+  the extension skips additional windows with the same identity.
+- Existing windows at activation, dialogs, maximized windows and full-screen
+  windows keep their positions.
+- Monitor names come from Muffin. If a monitor is missing or ambiguous, the next
+  window opens on the current monitor. Reconnecting a display leaves open windows
+  in place. Coordinates use logical pixels relative to the work area.
+
+The extension stores up to 256 entries in
+`$XDG_STATE_HOME/window-memory@j3m5/positions.json`, usually under
+`~/.local/state`. It never saves window titles. Disable the extension before
+editing the file or renaming it to reset the history.
+
+## Development
+
+The build uses TypeScript, local Muffin and Cinnamon declarations, and tsrs.
+To compare results with TypeScript, run `mise exec -- pnpm run typecheck:tsc`.
+Run the following tasks with `mise run <task>`.
+
+| Task | Purpose |
+| --- | --- |
+| `dev` | Rebuild without reloading Cinnamon |
+| `test:unit` | Test geometry, state and lint rules |
+| `test:cjs` | Check the package and public entry points in CJS |
+| `test:integration` | Exercise Gio storage with a simulated compositor |
+| `test:properties` | Run 4,000 reproducible geometry cases with fast-check |
+| `test:contracts` | Check 16 methods and 3 signals against installed typelibs |
+| `test:nested` | Run a private Cinnamon Wayland session |
+| `test:live` | Exercise an active installation with no existing history |
+| `extension:reload` | Rebuild, test and reactivate the extension |
+| `extension:status`, `extension:logs` | Inspect loading and logs |
+| `extension:disable`, `extension:uninstall` | Disable or remove files while keeping positions |
+| `deps:check`, `deps:update` | Review or apply dependency updates with Taze |
+| `types:gir` | Generate experimental Muffin declarations and compare with tsrs |
+| `test:mutation` | Run Stryker on the geometry and history modules |
+
+### Desktop tests
+
+The nested test requires Xvfb, xauth, XWayland, dbus-run-session, GTK 3 and
+Cinnamon with nested Wayland support. It creates private settings, user
+directories, a virtual display and a session bus. It moves two GTK windows,
+simulates the end-of-move signal, reloads the extension and reopens the clients.
+It checks identity, monitor, position and size. Physical dragging and multi-GPU
+rendering remain manual checks.
+
+The live test requires GTK 3, XWayland and Cinnamon Eval. It creates temporary
+position data and reactivates the extension in your desktop session.
+
+### Git hooks and CI
+
+With Git 2.54 or later, `mise run hooks:install` installs repository-local hooks.
+Use `mise run hooks:uninstall` to remove them. hk checks staged files before
+commit. The pre-push hook checks each distinct outgoing tip in a separate copy.
+Review dependency changes and install matching dependencies before pushing.
+
+Run `mise run ci:local` to check the working tree. Arbitre executes
+[the local workflow](ci/local.yml) in a temporary sandbox with networking
+disabled. It reuses the pnpm global virtual store and checks Vite+, tsrs,
+coverage, the build, native API contracts and CJS integration without touching
+your desktop.
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pushes to main and pull
+requests. It checks TypeScript, coverage and packaging on Ubuntu. Run the
+Cinnamon-specific checks on Mint before releasing.
+
+### Specialized tools
+
+pnpm manages Stryker and ts-for-gir. Both tasks are outside the pre-push hook.
+The GIR task downloads and extracts matching APT development packages without
+installing them. Generated files under `dist/gir/` supplement local types.
+Mutation results in `dist/mutation.json` cover only the two core modules.
+
+Scripts using PyGObject run with `/usr/bin/python3` and Mint's `python3-gi`.
+The GIR script uses the standard library and runs with the active Python.
+
+## License
+
+[GNU GPL version 3 or later](LICENSE).

@@ -1,0 +1,28 @@
+name: Window Memory local CI
+on: push
+concurrency:
+  group: window-memory-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate TypeScript and run coverage
+        run: |
+          export PATH="$WM_NODE_BIN:$PATH"
+          node node_modules/vite-plus/bin/vp check
+          node node_modules/tsrs/bin/tsrs --noEmit
+          node node_modules/tsrs/bin/tsrs -p src --noEmit
+          node node_modules/vite-plus/bin/vp test run --coverage
+      - name: Build and verify Cinnamon package
+        run: |
+          export PATH="$WM_NODE_BIN:$PATH"
+          node node_modules/vite-plus/bin/vp pack
+          /usr/bin/python3 scripts/extension.py assemble
+          /usr/bin/python3 scripts/contracts.py
+          cjs scripts/smoke.cjs
+          cjs scripts/integration.cjs
+          /usr/bin/python3 scripts/extension.py package
+          cp revision.txt verified.txt
