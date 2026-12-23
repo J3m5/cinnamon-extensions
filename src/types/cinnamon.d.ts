@@ -10,6 +10,10 @@ export interface ClientWindow {
   readonly get_wm_class_instance: () => string | null
   readonly get_gtk_application_id: () => string | null
   readonly get_frame_rect: () => Frame
+  readonly tile_mode: number
+  readonly move_to_monitor: (index: number) => void
+  readonly get_workspace: () => object | null
+  readonly is_on_all_workspaces: () => boolean
   readonly get_monitor: () => number
   readonly get_work_area_for_monitor: (index: number) => Frame
   readonly get_window_type: () => number
@@ -18,7 +22,16 @@ export interface ClientWindow {
   readonly is_fullscreen: () => boolean
   readonly allows_move: () => boolean
   readonly move_frame: (user: boolean, x: number, y: number) => void
-  readonly connect: (name: "unmanaged", callback: () => void) => number
+  readonly connect: (
+    name:
+      | "unmanaged"
+      | "unmanaging"
+      | "position-changed"
+      | "size-changed"
+      | "monitor-changed"
+      | "notify::tile-mode",
+    callback: () => void
+  ) => number
   readonly disconnect: (id: number) => void
 }
 export interface Actor {
@@ -27,10 +40,11 @@ export interface Actor {
 interface Desktop {
   readonly get_window_actors: () => Actor[]
   readonly display: {
+    readonly push_tile: (win: ClientWindow, direction: number) => void
     readonly get_n_monitors: () => number
     readonly get_monitor_name: (index: number) => string | null
     readonly connect: (
-      name: "grab-op-end",
+      name: "grab-op-end" | "grab-op-begin",
       callback: (
         source: unknown,
         display: unknown,
@@ -59,5 +73,7 @@ export interface Platform {
   readonly write: (value: string) => void
   readonly delay: (cb: () => void) => number
   readonly cancel: (id: number) => void
+  readonly now: () => number
+  readonly debug: (reason: string) => void
   readonly report: (error: unknown) => void
 }

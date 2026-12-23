@@ -32,6 +32,9 @@ methods = {
         "get_wm_class_instance": "->utf8",
         "get_gtk_application_id": "->utf8",
         "get_frame_rect": "out:Meta.Rectangle->void",
+        "move_to_monitor": "gint32->void",
+        "get_workspace": "->Meta.Workspace",
+        "is_on_all_workspaces": "->gboolean",
         "get_monitor": "->gint32",
         "get_work_area_for_monitor": "gint32,out:Meta.Rectangle->void",
         "get_window_type": "->Meta.WindowType",
@@ -41,13 +44,26 @@ methods = {
         "allows_move": "->gboolean",
         "move_frame": "gboolean,gint32,gint32->void",
     },
-    Meta.Display: {"get_n_monitors": "->gint32", "get_monitor_name": "gint32->utf8"},
+    Meta.Display: {
+        "push_tile": "Meta.Window,Meta.MotionDirection->void",
+        "get_n_monitors": "->gint32",
+        "get_monitor_name": "gint32->utf8",
+    },
     Meta.WindowActor: {"get_meta_window": "->Meta.Window"},
     Cinnamon.Global: {"get_window_actors": "->glist"},
 }
 signals = {
-    Meta.Display: {"grab-op-end": "Meta.Display,Meta.Window,Meta.GrabOp->void"},
-    Meta.Window: {"unmanaged": "->void"},
+    Meta.Display: {
+        "grab-op-begin": "Meta.Display,Meta.Window,Meta.GrabOp->void",
+        "grab-op-end": "Meta.Display,Meta.Window,Meta.GrabOp->void",
+    },
+    Meta.Window: {
+        "unmanaged": "->void",
+        "unmanaging": "->void",
+        "position-changed": "->void",
+        "size-changed": "->void",
+        "monitor-changed": "gint32->void",
+    },
     Cinnamon.WM: {"map": "Meta.WindowActor->void"},
 }
 
@@ -68,6 +84,22 @@ def signature(info):
 
 
 issues = []
+from gi.repository import GObject
+
+prop = Meta.Window.find_property("tile-mode")
+if (
+    not prop
+    or prop.flags & GObject.ParamFlags.WRITABLE
+    or not prop.flags & GObject.ParamFlags.READABLE
+):
+    issues.append("Expected read-only tile-mode")
+for cls, names, values in [
+    (Meta.TileMode, "NONE LEFT RIGHT ULC LLC URC LRC TOP BOTTOM MAXIMIZED", range(10)),
+    (Meta.MotionDirection, "UP DOWN LEFT RIGHT", [-1, -2, -3, -4]),
+]:
+    if [int(getattr(cls, name)) for name in names.split()] != list(values):
+        issues.append("Unexpected tile enum")
+
 for kind, spec in (("methods", methods), ("signals", signals)):
     for cls, expected in spec.items():
         members = getattr(cls.__info__, "get_" + kind)()
@@ -88,4 +120,6 @@ if names != checked:
     issues.append(f"Adapter/API method list mismatch: {names ^ checked}")
 if issues:
     raise SystemExit("\n".join(issues))
-print(f"Verified {len(checked)} methods and 3 signals against Meta-0 and Cinnamon-0.1")
+print(
+    f"Verified {len(checked)} methods and {sum(map(len, signals.values()))} signals against Meta-0 and Cinnamon-0.1"
+)

@@ -30,12 +30,28 @@ function enable() {
     const file = Gio.File.new_for_path(GLib.build_filenamev([directory, "positions.json"]));
     settings = new Settings.ExtensionSettings({}, uuid);
     try {
+        let legacy = null;
         stop = WindowMemory.start({
             desktop: global,
             normal: Meta.WindowType.NORMAL,
             settings,
-            read: () => readState(file),
-            write: value => writeState(directory, file, value),
+            now: () => GLib.get_monotonic_time() / 1000,
+            debug: reason => {
+                if (settings.getValue("diagnostics")) global.log(uuid + ": " + reason);
+            },
+            read: () => {
+                const raw = readState(file);
+                if (file.query_exists(null) && raw.trimStart().startsWith("[")) legacy = raw;
+                return raw;
+            },
+            write: value => {
+                if (legacy !== null) {
+                    const backup = Gio.File.new_for_path(GLib.build_filenamev([directory, "positions.v1.json"]));
+                    if (!backup.query_exists(null)) writeState(directory, backup, legacy);
+                    legacy = null;
+                }
+                writeState(directory, file, value);
+            },
             report: error => global.logError(error, uuid),
             delay: callback => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
                 callback();

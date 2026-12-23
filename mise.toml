@@ -77,7 +77,7 @@ run = "cjs scripts/smoke.cjs"
 
 [tasks."test:integration"]
 depends = ["test:cjs"]
-run = "cjs scripts/integration.cjs"
+run = ["cjs scripts/integration.cjs", "cjs scripts/placement.cjs"]
 
 [tasks.package]
 depends = ["test:integration"]

@@ -6,7 +6,9 @@ type Display = Platform["desktop"]["display"]
 declare const win: Meta.Window
 declare const display: Meta.Display
 const client: Methods<Omit<ClientWindow, "get_transient_for">> = win
-const monitor: Methods<Display> = display
+const monitor: Methods<Omit<Display, "push_tile">> = display
+// The compositor always passes a real Meta.Window through our narrow adapter.
+const push: (window: Meta.Window, direction: Parameters<Display["push_tile"]>[1]) => ReturnType<Display["push_tile"]> = display.push_tile
 const parent: Meta.Window | null = win.get_transient_for()
 declare const actor: Meta.WindowActor
 const clientOfActor: Meta.Window | null = actor.get_meta_window()

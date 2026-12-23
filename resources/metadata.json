@@ -1,7 +1,8 @@
 {
   "uuid": "window-memory@j3m5",
+  "url": "https://github.com/J3m5/window-memory",
   "name": "Window Memory",
-  "description": "Restore window positions without resizing them",
-  "version": "0.1.0",
+  "description": "Restore window positions and native tiles",
+  "version": "0.2.0",
   "cinnamon-version": ["6.8"]
 }

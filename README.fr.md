@@ -15,15 +15,20 @@ Dans les paramètres de Cinnamon, ouvrir **Extensions**, puis la configuration d
 supplémentaires sont activés par défaut. Les exclusions acceptent une liste de classes ou
 d’identifiants d’instance séparés par des virgules.
 
-- La position est enregistrée en fin de manipulation interactive signalée par Muffin.
-  Un déplacement effectué par un programme ou certains raccourcis peut ne pas être détecté.
-- Une entrée par paire classe et instance. Si plusieurs fenêtres ont la même identité,
-  la dernière position enregistrée gagne. La restauration des doublons est ignorée par défaut.
-- Les fenêtres ouvertes avant activation, les dialogues, les fenêtres maximisées et le plein
-  écran ne sont pas repositionnés. Un écran absent ou ambigu entraîne un repli sur l’écran
-  courant à la prochaine ouverture. Reconnecter un écran ne déplace aucune fenêtre ouverte.
-- Les coordonnées sont des pixels logiques relatifs à la zone utile. Les écrans sont reconnus
-  par le nom communiqué par Muffin. Les titres de fenêtres ne sont pas conservés.
+- L’extension observe les changements de cadre et de mosaïque. À l’ouverture,
+  elle attend deux mesures stables. Une manipulation manuelle annule la restauration.
+- Les fenêtres libres gardent leur taille. Cinnamon restaure les moitiés et les
+  quarts via `Meta.Display.push_tile`. Si la place est occupée ou l’écran cible
+  indisponible, la mosaïque est ignorée. Les fenêtres libres utilisent alors l’écran courant.
+- Privilégier une classe stable par profil. Pour les classes explicitement autorisées,
+  une seule place récemment libérée peut être reprise pendant 30 secondes dans la même
+  session. Cette règle ne permet pas de reconnaître le profil. La liste est vide par
+  défaut et les diagnostics sont désactivés.
+- L’activation observe les fenêtres ouvertes sans les déplacer. Les dialogues, le plein
+  écran et les fenêtres maximisées hors mosaïque sont exclus.
+- La première écriture après migration d’un tableau sauvegarde `positions.v1.json`.
+  Pour revenir à la version précédente, désactiver l’extension, conserver une copie
+  du nouveau fichier et restaurer cette sauvegarde sous le nom `positions.json`.
 - Les 256 dernières entrées sont dans
   `$XDG_STATE_HOME/window-memory@j3m5/positions.json`, par défaut sous `~/.local/state`.
   Désactiver l’extension avant de modifier ce fichier ou de le renommer pour repartir de zéro.
@@ -97,7 +102,7 @@ et les contrats Cinnamon. Lancer `mise run test:nested` séparément pour le tes
 | Tâche mise | Portée |
 | --- | --- |
 | `test:properties` | 4 000 cas fast-check reproductibles sur la géométrie |
-| `test:contracts` | 16 méthodes et 3 signaux des typelibs Meta-0 et Cinnamon-0.1 |
+| `test:contracts` | Méthodes, signaux et modes de mosaïque des typelibs Meta-0 et Cinnamon-0.1 |
 | `test:nested` | Session Cinnamon Wayland privée, sous Xvfb et D-Bus |
 | `types:gir` | Génération expérimentale des types de Muffin et comparaison par tsrs |
 | `test:mutation` | Analyse Stryker du moteur de géométrie et de l’historique |
@@ -111,7 +116,7 @@ Les sorties de certaines méthodes natives deviennent des valeurs de retour dans
 
 Prévoir Xvfb, xauth, XWayland, dbus-run-session, GTK 3 et Cinnamon avec support Wayland imbriqué.
 Le test crée ses propres répertoires utilisateur, paramètres, écran virtuel et bus de session.
-Il lance deux clients GTK, déplace leurs fenêtres et émet le signal de fin de manipulation
+Il lance deux clients GTK, déplace leurs fenêtres et teste les deux quarts inférieurs
 dans ce bureau privé. Après désactivation et réactivation de l’extension, il rouvre les deux
 clients et compare identité, écran, position et dimensions. Aucun historique réel requis.
 Cette simulation logicielle ne teste pas le pointeur physique ni le rendu multi-GPU.

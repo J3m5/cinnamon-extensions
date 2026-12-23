@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vite-plus/test"
-import { decode, findMonitor, identity, update } from "../src/core/state.js"
+import {
+  decode,
+  directions,
+  findMonitor,
+  identity,
+  overlaps,
+  select,
+  update,
+} from "../src/core/state.js"
 
 const first = { key: "app", monitor: "HDMI", x: 50, y: 80 }
 describe("Position history", () => {
@@ -73,6 +81,68 @@ describe("Saved data boundaries", () => {
       expect(() => decode(JSON.stringify([first, invalid]))).toThrow(
         "Invalid Window Memory data"
       )
+    }
+  })
+})
+
+describe("Native tile history", () => {
+  test("stores independent slots, migrates free windows and omits paths", () => {
+    const tile = { ...first, tile: 4, width: 1920, height: 1056, slot: 1 }
+    const rows = update([first], tile)
+    expect(decode(JSON.stringify({ version: 2, rows }))).toEqual([first, tile])
+    expect(update(rows, { ...tile, tile: 6 })).toEqual([
+      first,
+      { ...tile, tile: 6 },
+    ])
+    expect(identity("notes-work", "notes (/tmp/fixture)", "")).toBe(
+      '["notes-work","notes-work"]'
+    )
+    expect(() => decode('{"version":3,"rows":[]}')).toThrow()
+    for (const patch of [
+      { tile: 0 },
+      { tile: 9 },
+      { slot: -1 },
+      { width: 0 },
+      { height: -1 },
+      { height: 1.2 },
+      { width: "bad" },
+    ]) {
+      expect(() => decode(JSON.stringify([{ ...tile, ...patch }]))).toThrow()
+    }
+  })
+  test("only reuses a single recent vacancy for opted-in duplicates", () => {
+    const second = { ...first, slot: 1 }
+    const both = [first, second]
+    expect(select(both, [first], true, false)).toBeUndefined()
+    expect(select(both, [first], true, true)).toBe(first)
+    expect(select(both, both, false, true)).toBeUndefined()
+    expect(select(both, [], true, true)).toBeUndefined()
+    expect(select([first], [], false, true)).toBe(first)
+    expect(select(both, [], false, false)).toBe(second)
+    expect(select([], [], false, false)).toBeUndefined()
+  })
+  test("pushes each side before its corner and checks actual overlap", () => {
+    expect(Array.from({ length: 10 }, (_, i) => directions(i))).toEqual([
+      [],
+      [-3],
+      [-4],
+      [-3, -1],
+      [-3, -2],
+      [-4, -1],
+      [-4, -2],
+      [-1],
+      [-2],
+      [],
+    ])
+    const occupied = ["", "ac", "bd", "a", "c", "b", "d", "ab", "cd", ""]
+    for (const [a, mask] of occupied.entries()) {
+      for (const [b, other] of occupied.entries()) {
+        expect(overlaps(a, b)).toBe(
+          ["a", "b", "c", "d"].some(
+            (c) => mask.includes(c) && other.includes(c)
+          )
+        )
+      }
     }
   })
 })

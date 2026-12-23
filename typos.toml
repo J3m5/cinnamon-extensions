@@ -7,7 +7,7 @@ arbitre = "arbitre"
 gir = "gir"
 
 [type.fr-docs]
-extend-glob = ["README.fr.md"]
+extend-glob = ["README.fr.md", "*.fr.md"]
 
 [type.fr-docs.extend-words]
 commandes = "commandes"
@@ -31,3 +31,13 @@ contrats = "contrats"
 fixe = "fixe"
 servent = "servent"
 pointeur = "pointeur"
+annoncer = "annoncer"
+confirme = "confirme"
+existantes = "existantes"
+explicite = "explicite"
+limite = "limite"
+personnels = "personnels"
+remplace = "remplace"
+reste = "reste"
+seconde = "seconde"
+mesures = "mesures"

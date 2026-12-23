@@ -13,5 +13,15 @@
     "type": "entry",
     "default": "",
     "description": "Excluded application IDs or classes, separated by commas"
+  },
+  "resume-apps": {
+    "type": "entry",
+    "default": "",
+    "description": "Allow a unique recently vacated slot for these application classes (comma-separated)"
+  },
+  "diagnostics": {
+    "type": "switch",
+    "default": false,
+    "description": "Log placement decisions without window titles"
   }
 }

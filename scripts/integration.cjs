@@ -5,6 +5,13 @@ const uuid = "window-memory@j3m5"
 const file = `${temp}/${uuid}/positions.json`
 const callbacks = new Map()
 const timers = new Map()
+function drain() {
+  for (let n = 0; n < 10 && timers.size; n++) {
+    const next = timers.get(1)
+    timers.clear()
+    next()
+  }
+}
 let client = null
 const moves = []
 let finalized = 0
@@ -34,6 +41,7 @@ const mock = {
     Gio,
     Meta: { WindowType: { NORMAL: 0 } },
     GLib: {
+      get_monotonic_time: () => 1,
       get_user_state_dir: () => temp,
       build_filenamev: (parts) => parts.join("/"),
       mkdir_with_parents: (name, mode) => GLib.mkdir_with_parents(name, mode),
@@ -50,7 +58,9 @@ const mock = {
     settings: {
       ExtensionSettings: class {
         getValue(key) {
-          return key === "exclude" ? "" : true
+          return key === "exclude" || key === "resume-apps"
+            ? ""
+            : key !== "diagnostics"
         }
         finalize() {
           finalized++
@@ -64,7 +74,11 @@ function windowAt(index) {
     ...signals,
     get_wm_class: () => "Editor",
     get_wm_class_instance: () => "main",
+    tile_mode: 0,
     get_monitor: () => index,
+    move_to_monitor: (target) => {
+      index = target
+    },
     get_window_type: () => 0,
     get_transient_for: () => null,
     allows_move: () => true,
@@ -100,21 +114,30 @@ const api = new Function(
   `${code}\nreturn {init,enable,disable};`
 )(mock, desktop)
 try {
+  GLib.mkdir_with_parents(`${temp}/${uuid}`, 0o700)
+  GLib.file_set_contents(file, "[]")
   api.init({ uuid })
   api.enable()
-  callbacks.get("grab-op-end")(desktop.display, desktop.display, windowAt(1), 0)
+  map(windowAt(1))
+  callbacks.get("grab-op-end")(desktop.display, desktop.display, client, 0)
+  assert(
+    new TextDecoder().decode(
+      GLib.file_get_contents(`${temp}/${uuid}/positions.v1.json`)[1]
+    ) === "[]",
+    "Missing original history"
+  )
   api.disable()
   api.enable()
   map(windowAt(0))
-  timers.get(1)()
-  timers.clear()
+  drain()
   assert(JSON.stringify(moves) === "[[false,2150,130]]", "Wrong saved position")
   map(client)
   assert(timers.size === 0, "Repeated mapping moved an existing client")
+  callbacks.get("unmanaged")()
   map({ ...windowAt(0), get_maximized: () => 3 })
-  timers.get(1)()
-  timers.clear()
+  drain()
   assert(moves.length === 1, "Maximized window moved")
+  callbacks.get("unmanaged")()
   map(windowAt(0))
   callbacks.get("unmanaged")()
   callbacks.delete("unmanaged")
@@ -129,6 +152,7 @@ try {
     "CJS integration OK: signals, disk persistence, restore, cancellation, disable"
   )
 } finally {
+  GLib.unlink(`${temp}/${uuid}/positions.v1.json`)
   GLib.unlink(file)
   GLib.rmdir(`${temp}/${uuid}`)
   GLib.rmdir(temp)

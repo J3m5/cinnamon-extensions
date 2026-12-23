@@ -114,20 +114,20 @@ def run_private():
         if auth:
             os.environ["XAUTHORITY"] = auth
 
-        # Emit the compositor signal only on this private bus for our own probe.
-        def move(pid):
-            success = query(
+        # These are genuine compositor events, without a synthetic grab-op-end.
+        def act(pid, command):
+            return query(
                 """(() => {
                 const w = global.get_window_actors().map(a=>a.get_meta_window()).find(w=>w && w.get_pid() === PROBE_PID && w.get_title() === "Window Memory test");
-                if (!w) return false;
+                if (!w) throw Error("No matching probe");
                 const area = w.get_work_area_for_monitor(w.get_monitor());
-                w.move_frame(true, area.x+128, area.y+112);
-                global.display.emit("grab-op-end", global.display, w, imports.gi.Meta.GrabOp.MOVING);
-                return true;
-            })()""".replace("PROBE_PID", str(pid))
+                ACTION
+                return w.tile_mode;
+            })()""".replace("PROBE_PID", str(pid)).replace("ACTION", command)
             )
-            if not success:
-                raise RuntimeError("No matching probe")
+
+        def move(pid):
+            act(pid, "w.move_frame(true, area.x+128, area.y+112);")
             time.sleep(0.25)
 
         baseline = {name: sample(name, move) for name in ("wayland", "x11")}
@@ -143,6 +143,30 @@ def run_private():
                 raise RuntimeError("Position or dimensions changed")
         if baseline["wayland"][-1] == baseline["x11"][-1]:
             raise RuntimeError("Expected distinct window backends")
+        for name, direction, mode in (("wayland", "LEFT", 4), ("x11", "RIGHT", 6)):
+
+            def tile(pid):
+                act(
+                    pid,
+                    f"global.display.push_tile(w, imports.gi.Meta.MotionDirection.{direction});",
+                )
+                act(
+                    pid,
+                    "global.display.push_tile(w, imports.gi.Meta.MotionDirection.DOWN);",
+                )
+                time.sleep(0.35)
+                assert act(pid, "") == mode
+
+            def check_tile(pid):
+                actual = act(pid, "")
+                if actual != mode:
+                    raise RuntimeError(f"{name} expected tile {mode}, got {actual}")
+                print("WM: native tile restored", name, actual, flush=True)
+
+            old = sample(name, tile)
+            new = sample(name, check_tile)
+            if old != new:
+                raise RuntimeError(f"Different tile frame {old} -> {new}")
         toggle(False)
         print("WM: nested activation, restoration and removal OK", flush=True)
     finally:

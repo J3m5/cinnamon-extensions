@@ -3,8 +3,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
-msgid "Restore window positions without resizing them"
-msgstr "Restaurer la position des fenêtres sans les redimensionner"
+msgid "Restore window positions and native tiles"
+msgstr "Restaurer la position des fenêtres et la mosaïque native"
 
 msgid "Restore the original monitor when available"
 msgstr "Restaurer l’écran d’origine s’il est disponible"
@@ -14,3 +14,9 @@ msgstr "Conserver la position des fenêtres supplémentaires de la même applica
 
 msgid "Excluded application IDs or classes, separated by commas"
 msgstr "Identifiants ou classes à exclure, séparés par des virgules"
+
+msgid "Allow a unique recently vacated slot for these application classes (comma-separated)"
+msgstr "Reprendre un emplacement récemment libéré pour ces classes (séparées par des virgules)"
+
+msgid "Log placement decisions without window titles"
+msgstr "Journaliser les décisions de placement sans les titres des fenêtres"

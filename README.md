@@ -34,15 +34,21 @@ instance identifiers.
 
 ## Behavior and limitations
 
-- Muffin signals the end of an interactive move. Programmatic moves and some
-  keyboard shortcuts may bypass this signal.
-- The last saved position wins for each class and instance pair. By default,
-  the extension skips additional windows with the same identity.
-- Existing windows at activation, dialogs, maximized windows and full-screen
-  windows keep their positions.
-- Monitor names come from Muffin. If a monitor is missing or ambiguous, the next
-  window opens on the current monitor. Reconnecting a display leaves open windows
-  in place. Coordinates use logical pixels relative to the work area.
+- Window Memory watches frame and tile changes. At launch it waits for two
+  stable samples. Starting a manual move cancels pending restoration.
+- Free windows keep their requested size. Cinnamon restores halves and quarters
+  through `Meta.Display.push_tile`. An occupied tile or missing target monitor
+  prevents tiling. Free windows fall back to the current work area.
+- Give each profile its own stable class when possible. For applications listed
+  in **Allow a unique recently vacated slot**, one unambiguous vacancy can be
+  reused for 30 seconds in the same session. This list is empty by default.
+  This heuristic cannot identify a profile. Diagnostics are off by default.
+- Activation observes existing windows without moving them. Dialogs, maximized
+  windows without a tile and full-screen windows are excluded.
+
+The first write after upgrading an array history saves `positions.v1.json`.
+To roll back, disable the extension, keep a copy of the new file and restore
+the backup as `positions.json` before enabling the previous version.
 
 The extension stores up to 256 entries in
 `$XDG_STATE_HOME/window-memory@j3m5/positions.json`, usually under
@@ -62,7 +68,7 @@ Run the following tasks with `mise run <task>`.
 | `test:cjs` | Check the package and public entry points in CJS |
 | `test:integration` | Exercise Gio storage with a simulated compositor |
 | `test:properties` | Run 4,000 reproducible geometry cases with fast-check |
-| `test:contracts` | Check 16 methods and 3 signals against installed typelibs |
+| `test:contracts` | Check methods, signals and tile modes against installed typelibs |
 | `test:nested` | Run a private Cinnamon Wayland session |
 | `test:live` | Exercise an active installation with no existing history |
 | `extension:reload` | Rebuild, test and reactivate the extension |
@@ -77,7 +83,7 @@ Run the following tasks with `mise run <task>`.
 The nested test requires Xvfb, xauth, XWayland, dbus-run-session, GTK 3 and
 Cinnamon with nested Wayland support. It creates private settings, user
 directories, a virtual display and a session bus. It moves two GTK windows,
-simulates the end-of-move signal, reloads the extension and reopens the clients.
+reloads the extension and reopens the clients in free and tiled modes.
 It checks identity, monitor, position and size. Physical dragging and multi-GPU
 rendering remain manual checks.
 

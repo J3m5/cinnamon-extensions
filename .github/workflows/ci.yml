@@ -57,4 +57,5 @@ jobs:
           /usr/bin/python3 scripts/contracts.py
           cjs scripts/smoke.cjs
           cjs scripts/integration.cjs
+          cjs scripts/placement.cjs
           echo "$WM_REV" > "$WM_RESULT"
