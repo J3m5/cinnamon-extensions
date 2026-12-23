@@ -69,6 +69,12 @@ Sous Git 2.54 ou supérieur, `mise run hooks:install` configure les hooks locaux
 La commande `mise run hooks:uninstall` les retire. hk vérifie les fichiers indexés
 avant commit et transmet les références sortantes à `ci:push` avant envoi.
 
+Le hook de pré-commit signale les erreurs sans modifier les fichiers.
+Pour corriger le Markdown, l’orthographe et les workflows GitHub, lancer
+`mise run fix:files`. Cette tâche exécute `hk fix --safe --no-stage` sur les
+fichiers modifiés. Vérifier les changements avant de les indexer. La commande
+`mise run fix` applique aussi les corrections Vite+.
+
 - `mise run ci:local` teste une copie temporaire des fichiers de travail, y compris
   les modifications locales et les fichiers non suivis que Git n’ignore pas.
 - `mise run ci:local --ref HEAD` teste ce commit dans un worktree Git détaché.

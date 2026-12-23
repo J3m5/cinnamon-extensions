@@ -29,7 +29,12 @@ run = "pnpm exec vp check"
 run = "pnpm run coverage"
 
 [tasks.fix]
+depends = ["fix:files"]
 run = "pnpm run fix"
+
+[tasks."fix:files"]
+description = "Apply hk fixes to working files without staging"
+run = "hk fix --safe --no-stage"
 
 [tasks.install]
 run = "pnpm install --frozen-lockfile"

@@ -1,44 +1,26 @@
 amends "hk:/Config.pkl"
 import "hk:/Config.pkl" as hk
+import "hk:/Builtins.pkl"
 
 local checks = new Mapping<String, hk.Step> {
-  ["markdown"] {
-    glob = List("*.md", "*.markdown")
-    check = new hk.CommandSpec {
-      command = "rumdl check --no-cache -- {{files}}"
-      effect = "read"
-    }
-  }
-  ["spelling"] {
-    glob = List("*")
+  ["markdown"] = Builtins.rumdl
+  ["spelling"] = (Builtins.typos) {
     exclude = List("mise.lock", "pnpm-lock.yaml", "LICENSE")
-    check = new hk.CommandSpec {
-      command = "typos --force-exclude -- {{files}}"
-      effect = "read"
-    }
   }
-  ["workflows"] {
-    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
-    batch = true
-    diagnostic_format = "sarif"
-    check = new hk.CommandSpec {
-      command = "arbitre --format sarif -- {{files}}"
-      effect = "read"
-    }
-  }
+  ["workflows"] = Builtins.arbitre
 }
+
 hooks {
   ["check"] { steps = checks }
+  ["fix"] {
+    fix = true
+    steps = checks
+  }
   ["pre-commit"] {
+    fix = false
     stash = "git"
     steps = (checks) {
-      ["secrets"] {
-        glob = List("*")
-        check = new hk.CommandSpec {
-          command = "betterleaks fs --redact --log-level warn -- {{files}}"
-          effect = "read"
-        }
-      }
+      ["secrets"] = Builtins.betterleaks
       ["lint-ts"] {
         glob = List("*.ts")
         exclude = List("tests/fixtures/lint/**")

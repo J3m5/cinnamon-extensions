@@ -90,6 +90,11 @@ Run `mise run hooks:install` with Git 2.54 or later to install the local hk
 hooks. Run `mise run hooks:uninstall` to remove them. hk checks staged files
 before commit and passes the outgoing refs to `ci:push` before pushing.
 
+The pre-commit hook reports issues without rewriting files. To apply fixes
+for Markdown, spelling and GitHub workflows, run `mise run fix:files`.
+It runs `hk fix --safe --no-stage` on changed files. Review the diff before
+staging. Use `mise run fix` to also run Vite+ fixes.
+
 - `mise run ci:local` checks a temporary copy of your working files, including
   uncommitted changes and non-ignored untracked files.
 - `mise run ci:local --ref HEAD` checks a detached Git worktree for that commit.
