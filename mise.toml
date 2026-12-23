@@ -101,17 +101,22 @@ run = "/usr/bin/python3 scripts/extension.py status"
 [tasks."extension:logs"]
 run = "journalctl --user -b --no-pager -n 5000 | grep -F 'window-memory@j3m5' | tail -40"
 
-[tasks."ci:local"]
-run = "/usr/bin/python3 scripts/ci.py"
-
 [tasks."test:live"]
 run = "/usr/bin/python3 scripts/live.py"
 
 [tasks."hooks:install"]
-run = "/usr/bin/python3 scripts/hooks.py install"
+# Use a local base even on the first push. ci:push consumes all refs from stdin.
+run = '''
+hk install --mise
+key=hook.hk-pre-push.command
+cmd=$(git config --local --get "$key") || exit 0
+case "$cmd" in
+  *" --from-hook") git config --local "$key" "$cmd --from-ref HEAD --all" ;;
+esac
+'''
 
 [tasks."hooks:uninstall"]
-run = "/usr/bin/python3 scripts/hooks.py uninstall"
+run = "hk uninstall"
 
 [tasks."test:contracts"]
 run = "/usr/bin/python3 scripts/contracts.py"

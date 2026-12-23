@@ -86,14 +86,15 @@ position data and reactivates the extension in your desktop session.
 
 ### Git hooks and CI
 
-With Git 2.54 or later, `mise run hooks:install` installs repository-local hooks.
-Use `mise run hooks:uninstall` to remove them. hk checks staged files before
-commit. The pre-push hook checks each distinct outgoing tip in a separate copy.
-Review dependency changes and install matching dependencies before pushing.
+Run `mise run hooks:install` with Git 2.54 or later to install the local hk
+hooks. Run `mise run hooks:uninstall` to remove them. hk checks staged files
+before commit and passes the outgoing refs to `ci:push` before pushing.
 
-Run `mise run ci:local` on your working tree or `WM_REV=HEAD mise run ci:local`
-on the current commit. Git calls `scripts/ci.py --pre-push` directly for pushes.
-It ignores deleted refs and tests each distinct outgoing tip once.
+- `mise run ci:local` checks a temporary copy of your working files, including
+  uncommitted changes and non-ignored untracked files.
+- `WM_REV=HEAD mise run ci:local` checks a detached Git worktree for that commit.
+  The push hook uses this mode once per distinct outgoing tip, skips deletions
+  and removes each worktree even if a check fails.
 
 Arbitre runs [the GitHub workflow](.github/workflows/ci.yml) with networking
 disabled in a temporary sandbox. Run `mise run install` first to populate the

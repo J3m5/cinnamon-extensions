@@ -36,7 +36,7 @@ jobs:
         id: install
         run: |
           if [ -n "${WM_STORE:-}" ]; then
-            # scripts/ci.py already checked policy against this exact lockfile.
+            # ci:local already checked policy against this exact lockfile.
             pnpm install --frozen-lockfile --offline --trust-lockfile --frozen-store --store-dir "$WM_STORE"
           else
             pnpm install --frozen-lockfile
@@ -57,4 +57,4 @@ jobs:
           /usr/bin/python3 scripts/contracts.py
           cjs scripts/smoke.cjs
           cjs scripts/integration.cjs
-          cp revision.txt verified.txt
+          echo "$WM_REV" > "$WM_RESULT"

@@ -65,14 +65,15 @@ restauration et la taille. Il ne reproduit pas une manipulation physique de la s
 
 ## Contrôles Git et CI locale
 
-`mise run hooks:install` configure uniquement ce dépôt avec Git 2.54 ou supérieur.
-`mise run hooks:uninstall` retire ces deux hooks. hk vérifie les fichiers indexés avant
-commit. Avant envoi, chaque révision sortante distincte est extraite et testée séparément.
-Un changement de manifestes ou de verrous exige de vérifier les dépendances locales.
+Sous Git 2.54 ou supérieur, `mise run hooks:install` configure les hooks locaux de hk.
+La commande `mise run hooks:uninstall` les retire. hk vérifie les fichiers indexés
+avant commit et transmet les références sortantes à `ci:push` avant envoi.
 
-La commande `mise run ci:local` teste les fichiers de travail et
-`WM_REV=HEAD mise run ci:local` teste le dernier commit. Git appelle directement
-`scripts/ci.py --pre-push` et ignore les suppressions de branches ou de tags.
+- `mise run ci:local` teste une copie temporaire des fichiers de travail, y compris
+  les modifications locales et les fichiers non suivis que Git n’ignore pas.
+- `WM_REV=HEAD mise run ci:local` teste ce commit dans un worktree Git détaché.
+  Le hook utilise ce mode une fois par commit de tête distinct, ignore les suppressions
+  et retire chaque worktree même en cas d’échec.
 
 Arbitre exécute [le workflow GitHub](.github/workflows/ci.yml) dans une copie
 temporaire sans réseau. Lancer `mise run install` pour alimenter le magasin

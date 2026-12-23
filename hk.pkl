@@ -49,4 +49,12 @@ hooks {
       }
     }
   }
+  ["pre-push"] {
+    steps {
+      ["ci"] {
+        stdin = "{{hook_stdin}}"
+        check = "mise run --raw ci:push"
+      }
+    }
+  }
 }
