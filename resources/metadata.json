@@ -1,1 +1,7 @@
-{"uuid":"locked-power-suspend@local","name":"Veille au verrouillage","description":"Autoriser le bouton d’alimentation à demander la veille dans Cinnamon Wayland verrouillé.","version":"1.0.0","cinnamon-version":["6.8"]}
+{
+  "uuid": "locked-power-suspend@local",
+  "name": "Suspend with the power button",
+  "description": "Allow the power button to suspend a locked Cinnamon Wayland session.",
+  "version": "1.0.0",
+  "cinnamon-version": ["6.8"]
+}

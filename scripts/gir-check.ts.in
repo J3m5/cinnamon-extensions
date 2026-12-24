@@ -1,0 +1,6 @@
+import type Meta from "gi://Meta?version=0"
+import type { Platform } from "./adapter.js"
+
+declare const muffin: typeof Meta
+const wayland: boolean = muffin.is_wayland_compositor()
+const flags: Platform["flags"] = muffin.KeyBindingFlags.IGNORE_AUTOREPEAT

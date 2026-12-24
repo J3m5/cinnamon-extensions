@@ -1,0 +1,60 @@
+name: Locked Power
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - if: vars.LP_LOCAL != '1'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: vars.LP_LOCAL != '1'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+          package-manager-cache: false
+      - if: vars.LP_LOCAL != '1'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install gettext
+        if: vars.LP_LOCAL != '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+      - name: Use local tools and offline store
+        if: vars.LP_LOCAL == '1'
+        run: echo "PATH=$LP_PATH" >> "$GITHUB_ENV"
+      - name: Install locked dependencies
+        id: install
+        run: |
+          if [ -n "${LP_STORE:-}" ]; then
+            # ci:local already checked policy against this exact lockfile.
+            pnpm install --frozen-lockfile --offline --trust-lockfile --frozen-store --store-dir "$LP_STORE"
+          else
+            pnpm install --frozen-lockfile
+          fi
+      - name: Check, test and build
+        id: check
+        run: pnpm run check
+      - name: Package extension
+        id: package
+        run: /usr/bin/python3 scripts/extension.py package
+      - name: Verify Cinnamon contracts and CJS integration
+        if: >-
+          vars.LP_LOCAL == '1' &&
+          steps.install.outcome == 'success' &&
+          steps.check.outcome == 'success' &&
+          steps.package.outcome == 'success'
+        run: |
+          /usr/bin/python3 scripts/contracts.py
+          cjs scripts/smoke.cjs
+          cjs scripts/integration.cjs
+          echo "$LP_REV" > "$LP_RESULT"

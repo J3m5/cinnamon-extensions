@@ -1,0 +1,29 @@
+[files]
+extend-exclude = [".git", "mise.lock", "pnpm-lock.yaml", "LICENSE"]
+ignore-hidden = false
+
+[default.extend-words]
+arbitre = "arbitre"
+gir = "gir"
+
+[type.fr-docs]
+extend-glob = ["*.fr.md"]
+
+[type.fr-docs.extend-words]
+authentification = "authentification"
+autorisation = "autorisation"
+commandes = "commandes"
+comparaison = "comparaison"
+complet = "complet"
+composants = "composants"
+copie = "copie"
+effet = "effet"
+explicite = "explicite"
+futur = "futur"
+projet = "projet"
+projets = "projets"
+reste = "reste"
+seconde = "seconde"
+sur = "sur"
+symbole = "symbole"
+valide = "valide"

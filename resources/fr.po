@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Suspend with the power button"
+msgstr "Mise en veille par le bouton d’alimentation"
+
+msgid "Allow the power button to suspend a locked Cinnamon Wayland session."
+msgstr "Autoriser le bouton d’alimentation à mettre en veille une session Cinnamon Wayland verrouillée."
