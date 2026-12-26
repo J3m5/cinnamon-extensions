@@ -30,12 +30,11 @@ et un historique de positions. Le correctif de veille n’a besoin d’aucun des
 
 ## Pilote partagé
 
-La copie de `vendor/vitest-cinnamon` provient du dossier `src` du dépôt local
-`vitest-cinnamon`, commit `94e7ada8e7ad62aa19e15ecfb723bacd7476bab0`.
-Les deux extensions adaptent cette base pour Bubblewrap, Mesa et le contrôle
-des entrées du ZIP. Conserver ces adaptations lors des mises à jour et vérifier
-que les deux copies restent identiques. Relancer `mise run test:nested` dans chaque
-projet. Le pilote ne figure pas dans le ZIP.
+Le pilote partagé dans `vendor/vitest-cinnamon` provient du commit
+`94e7ada8e7ad62aa19e15ecfb723bacd7476bab0` du dépôt local `vitest-cinnamon`.
+Il utilise Bubblewrap et Mesa et vérifie le contenu des ZIP. Après une modification,
+relancer `mise run test:nested` depuis la racine pour vérifier les deux extensions.
+Le pilote ne figure pas dans les ZIP.
 
 ## Critères pour un futur générateur
 

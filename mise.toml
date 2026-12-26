@@ -1,0 +1,158 @@
+min_version = "2026.12.11"
+
+[settings.task]
+run_auto_install = false
+
+[tasks.check]
+depends = ["check:files"]
+run = "pnpm run check"
+
+[tasks."check:coverage"]
+run = "pnpm run coverage"
+wait_for = ["typecheck"]
+
+[tasks."check:files"]
+run = "hk check --all --safe --check --no-stage"
+
+[tasks."check:unused"]
+run = "pnpm run knip"
+wait_for = ["check:coverage"]
+
+[tasks."check:vp"]
+run = "pnpm exec vp check"
+
+[tasks.fix]
+depends = ["fix:files"]
+run = "pnpm run fix"
+
+[tasks."fix:files"]
+description = "Apply hk fixes to working files without staging"
+run = "hk fix --safe --no-stage"
+
+[tasks.install]
+run = "pnpm install --frozen-lockfile"
+
+[tasks.lint]
+run = "pnpm run lint"
+
+[tasks.spelling]
+run = "typos --exclude '/_tmp_[0-9]*_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'"
+
+[tool_alias.arbitre]
+backend = "packslip:github.com/jdx/arbitre"
+
+[tools]
+arbitre = "3.1.0"
+betterleaks = "2.0.3"
+hk = "2.18.0"
+node = "26.15.1"
+osv-scanner = "2.8.1"
+pnpm = "12.30.1"
+rumdl = "0.4.3"
+typos = "1.53.0"
+
+[tasks."hooks:install"]
+# Use a local base even on the first push. ci:push consumes all refs from stdin.
+run = '''
+hk install --mise
+key=hook.hk-pre-push.command
+cmd=$(git config --local --get "$key") || exit 0
+case "$cmd" in
+  *" --from-hook") git config --local "$key" "$cmd --from-ref HEAD --all" ;;
+esac
+'''
+
+[tasks."hooks:uninstall"]
+run = "hk uninstall"
+
+[tasks."build"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py build "$usage_extension"'
+
+[tasks."test"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test "$usage_extension"'
+
+[tasks."test:unit"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test "$usage_extension"'
+
+[tasks."coverage"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py coverage "$usage_extension"'
+
+[tasks."typecheck"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py typecheck "$usage_extension"'
+
+[tasks."test:properties"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:properties "$usage_extension"'
+
+[tasks."test:cjs"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:cjs "$usage_extension"'
+
+[tasks."test:integration"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:integration "$usage_extension"'
+
+[tasks."test:contracts"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:contracts "$usage_extension"'
+
+[tasks."test:mutation"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:mutation "$usage_extension"'
+
+[tasks."test:nested"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:nested "$usage_extension"'
+
+[tasks."types:gir"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py types:gir "$usage_extension"'
+
+[tasks."package"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py package "$usage_extension"'
+
+[tasks."release:prepare"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py release:prepare "$usage_extension"'
+
+[tasks."dev"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py dev "$usage_extension"'
+
+[tasks."extension:install"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py install "$usage_extension"'
+
+[tasks."extension:reload"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py reload "$usage_extension"'
+
+[tasks."extension:enable"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py enable "$usage_extension"'
+
+[tasks."extension:disable"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py disable "$usage_extension"'
+
+[tasks."extension:uninstall"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py uninstall "$usage_extension"'
+
+[tasks."extension:status"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py status "$usage_extension"'
+
+[tasks."extension:logs"]
+usage = 'arg "<extension>" help="Cinnamon extension" { choices "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py logs "$usage_extension"'
+
+[tasks."test:live"]
+description = "Opt-in live GTK test for Window Memory only"
+run = "/usr/bin/python3 scripts/workspace.py test:live window-memory"

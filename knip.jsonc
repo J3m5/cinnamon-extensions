@@ -1,0 +1,12 @@
+{
+  "ignoreDependencies": ["@ts-for-gir/cli"],
+  "workspaces": {
+    ".": {
+      "entry": ["tests/*.test.ts", "vendor/**/*.ts", "packages/**/*.ts"],
+      "ignore": ["tests/fixtures/lint/invalid.ts"],
+    },
+    "extensions/*": {
+      "entry": ["nested/*.ts", "tests/*.test.ts", "scripts/*.cjs"],
+    },
+  },
+}

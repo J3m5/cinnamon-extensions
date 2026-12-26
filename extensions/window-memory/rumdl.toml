@@ -1,6 +1,0 @@
-[global]
-line-length = 100
-exclude = ["node_modules", "dist", "coverage"]
-
-[MD013]
-reflow = true

@@ -1,4 +1,5 @@
 {
+  "tempDirName": "../../.stryker-tmp-window-memory",
   "mutate": ["src/core/*.ts"],
   "testRunner": "command",
   "commandRunner": {

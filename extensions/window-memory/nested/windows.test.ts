@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test"
-import { runCinnamon } from "../vendor/vitest-cinnamon/session.js"
+import { runCinnamon } from "../../../vendor/vitest-cinnamon/session.js"
 
 test("restores free and tiled GTK windows after reloading the ZIP in Cinnamon", async () => {
   const result = await runCinnamon(

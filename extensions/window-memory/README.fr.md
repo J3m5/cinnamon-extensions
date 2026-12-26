@@ -2,11 +2,14 @@
 
 [English](README.md)
 
-Statut expérimental. Licence [GPL-3.0-or-later](LICENSE).
+Statut expérimental. Licence [GPL-3.0-or-later](../../LICENSE).
 
 Extension TypeScript pour Cinnamon 6.8 sous Wayland et XWayland. Déplacer une fenêtre
 avec sa barre de titre, la fermer et la rouvrir. Window Memory conserve la taille demandée
 par l’application et restaure sa position dans la zone utile de l’écran.
+
+Depuis la [racine du dépôt](../../README.fr.md), ajouter `window-memory` aux tâches
+propres à cette extension. Les chemins des fichiers ci-dessous sont relatifs à ce dossier.
 
 ## Installation depuis une release GitHub
 
@@ -19,9 +22,9 @@ dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamo
 Désactiver et sauvegarder une ancienne installation avant remplacement.
 Ne pas mélanger installation manuelle et installation depuis les sources.
 
-La tâche `mise run release:prepare` produit le ZIP et sa somme SHA-256 sous
-`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested` sur Mint.
-À réception du tag stable `vX.Y.Z`, la CI vérifie les versions de `package.json`
+La tâche `mise run release:prepare window-memory` produit le ZIP et sa somme SHA-256 sous
+`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested window-memory` sur Mint.
+À réception du tag stable `window-memory/vX.Y.Z`, la CI vérifie les versions de `package.json`
 et `resources/metadata.json` et prépare un brouillon GitHub. Vérifier les fichiers
 joints avant publication manuelle.
 
@@ -57,14 +60,14 @@ d’identifiants d’instance séparés par des virgules.
 ## Développement
 
 Prérequis locaux sous Mint, mise, Git, Python système avec PyGObject, CJS et gettext.
-Après revue des configurations, lancer ces commandes depuis le projet.
+Après revue des configurations, lancer ces commandes depuis la racine du dépôt.
 
 ```bash
 mise trust
 mise install --locked
 mise run install
 mise run quality:project
-mise run package
+mise run package window-memory
 ```
 
 Le paquet `dist/window-memory@j3m5.zip` contient le code, les métadonnées, les réglages
@@ -107,16 +110,16 @@ fichiers modifiés. Vérifier les changements avant de les indexer. La commande
   Le hook utilise ce mode une fois par commit de tête distinct, ignore les suppressions
   et retire chaque worktree même en cas d’échec.
 
-Arbitre exécute [le workflow GitHub](.github/workflows/ci.yml) dans une copie
+Arbitre exécute [le workflow GitHub](../../.github/workflows/ci.yml) dans une copie
 temporaire sans réseau. Lancer `mise run install` pour alimenter le magasin
 et le cache de pnpm. Le lanceur vérifie le verrou original hors ligne et exige des
 manifestes et verrous identiques. Dans le bac à sable, pnpm utilise ce verrou vérifié
 pour installer les paquets depuis le magasin en lecture seule.
 
-Arbitre et GitHub exécutent `pnpm run check` (Vite+, tsrs, couverture, Knip
-et compilation) et créent le paquet. Arbitre utilise `WM_LOCAL` pour remplacer
-la préparation du runner GitHub par les outils locaux et ajouter les tests CJS
-et les contrats Cinnamon. Lancer `mise run test:nested` séparément pour le test graphique.
+Arbitre et GitHub exécutent `pnpm run check` (Vite+, tsrs, couverture, Knip et compilation) et
+créent le paquet. Arbitre utilise `CINNAMON_LOCAL` pour remplacer la préparation du runner GitHub
+par les outils locaux et ajouter les tests CJS et les contrats Cinnamon. Lancer
+`mise run test:nested window-memory` séparément pour le test graphique.
 
 ## Vérifier la compatibilité Cinnamon
 
@@ -159,7 +162,7 @@ Pour cibler un outil, ajouter `:mise`, `:pnpm` ou `:actions` à chaque tâche.
 La tâche `mise run audit` combine `audit:secrets` (Betterleaks sur les fichiers
 du projet) et `audit:dependencies` (OSV-Scanner sur pnpm-lock.yaml).
 Le hook de pré-commit vérifie les fichiers indexés en local. Les contrôles réseau
-restent séparés des hooks. Le [workflow de maintenance](.github/workflows/maintenance.yml)
+restent séparés des hooks. Le [workflow de maintenance](../../.github/workflows/maintenance.yml)
 s’exécute le lundi à 07 h 27 UTC ou sur demande. Il signale les alertes par un
 échec et ne modifie aucun fichier du dépôt.
 

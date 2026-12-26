@@ -6,6 +6,9 @@ Window Memory is an experimental Cinnamon 6.8 extension for Wayland and XWayland
 Drag a window by its title bar, close it and reopen it. The extension restores
 its position within the work area and keeps the size requested by the application.
 
+Run commands from the [workspace root](../../README.md). Use `window-memory`
+for extension-specific tasks. File paths below are relative to this directory.
+
 ## Install from a GitHub release
 
 Download the versioned `window-memory-vX.Y.Z.zip` and `SHA256SUMS`
@@ -17,9 +20,9 @@ to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions p
 Disable and back up any previous copy before replacing it. Keep source-managed
 installations separate from manual installations.
 
-Run `mise run release:prepare` to build the ZIP and checksum under
-`dist/release/vX.Y.Z/`. Run `mise run test:nested` on Mint before tagging.
-A pushed stable `vX.Y.Z` tag must match both version fields in `package.json`
+Run `mise run release:prepare window-memory` to build the ZIP and checksum under
+`dist/release/vX.Y.Z/`. Run `mise run test:nested window-memory` on Mint before tagging.
+A pushed stable `window-memory/vX.Y.Z` tag must match both version fields in `package.json`
 and `resources/metadata.json`. CI creates a draft. Verify the attached ZIP
 and publish the draft manually.
 
@@ -37,15 +40,15 @@ mise trust
 mise install --locked
 mise run install
 mise run quality:project
-mise run package
+mise run package window-memory
 ```
 
 The archive at `dist/window-memory@j3m5.zip` contains the extension, metadata,
 settings and French translation. To install and enable it for your account, run
 
 ```sh
-mise run extension:install
-mise run extension:enable
+mise run extension:install window-memory
+mise run extension:enable window-memory
 ```
 
 Open **System Settings → Extensions → Window Memory** to change the defaults.
@@ -130,15 +133,15 @@ staging. Use `mise run fix` to also run Vite+ fixes.
   The push hook uses this mode once per distinct outgoing tip, skips deletions
   and removes each worktree even if a check fails.
 
-Arbitre runs [the GitHub workflow](.github/workflows/ci.yml) with networking
+Arbitre runs [the GitHub workflow](../../.github/workflows/ci.yml) with networking
 disabled in a temporary sandbox. Run `mise run install` first to populate the
 pnpm store and policy cache. The launcher checks the original lockfile offline
 and requires matching manifests and locks. Inside the sandbox, pnpm installs
 from the read-only store using that verified lockfile.
 
 Both environments run `pnpm run check` (Vite+, tsrs, coverage, Knip and build)
-and package the extension. Arbitre sets `WM_LOCAL` to skip GitHub provisioning
-and run the Cinnamon contracts and CJS tests. Run `mise run test:nested`
+and package the extension. Arbitre sets `CINNAMON_LOCAL` to skip GitHub provisioning
+and run the Cinnamon contracts and CJS tests. Run `mise run test:nested window-memory`
 separately for a graphical session.
 
 ### Dependency maintenance
@@ -156,7 +159,7 @@ append `:mise`, `:pnpm` or `:actions` to either task.
 Run `mise run audit` for Betterleaks on project files and OSV-Scanner on
 pnpm-lock.yaml. Use `audit:secrets` or `audit:dependencies` individually.
 The pre-commit hook scans staged files locally. Network checks run separately
-[on Mondays at 07:27 UTC or on demand](.github/workflows/maintenance.yml).
+[on Mondays at 07:27 UTC or on demand](../../.github/workflows/maintenance.yml).
 Findings fail the corresponding check. The workflow never writes updates.
 
 ### Specialized tools
@@ -171,4 +174,4 @@ The GIR script uses the standard library and runs with the active Python.
 
 ## License
 
-[GNU GPL version 3 or later](LICENSE).
+[GNU GPL version 3 or later](../../LICENSE).

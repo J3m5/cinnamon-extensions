@@ -1,0 +1,69 @@
+# Cinnamon Extensions
+
+Two independently versioned extensions for Cinnamon 6.8 on Linux Mint.
+[Documentation française](README.fr.md) · [GPL-3.0-or-later](LICENSE)
+
+| Extension | What it does | Cinnamon UUID |
+| --- | --- | --- |
+| [Window Memory](extensions/window-memory/) | Restores window positions and native tiles for Wayland and XWayland clients | `window-memory@j3m5` |
+| [Locked Power](extensions/locked-power/) | Allows the power button to request suspend while locked on Wayland | `locked-power-suspend@local` |
+
+## Install
+
+Choose an extension above for instructions and limitations. Once published, each
+[release](https://github.com/J3m5/cinnamon-extensions/releases) includes its own installation ZIP
+and `SHA256SUMS`. The GitHub source archives contain the whole workspace. Existing installations
+keep their UUID, settings, translations and history.
+
+To build from source on Mint, install mise, system Python with PyGObject, CJS
+and gettext. Review the project before trusting it. Run from the repository root.
+
+```sh
+mise trust
+mise install --locked
+mise run install
+mise run package window-memory
+mise run extension:install window-memory
+mise run extension:enable window-memory
+```
+
+Substitute `locked-power` for the other extension. Installation and activation
+are separate. To update an active managed installation, use
+`mise run extension:reload window-memory`. Every desktop action requires a name.
+
+## Development
+
+The root owns the pnpm workspace, lockfiles, hooks and CI. Each directory in
+`extensions/` owns its manifest, resources, local API declarations and tests.
+Shared packaging and Vite+ settings live in `packages/cinnamon-tooling/`.
+The Cinnamon compiler settings and GIR verification tool live in
+`packages/cinnamon-types/`. The adapted test driver in `vendor/vitest-cinnamon/`
+runs only trusted scenarios under Bubblewrap with private displays and buses.
+
+| Command | Scope |
+| --- | --- |
+| `mise run quality:project` | Locks, file checks, lint, tsrs, coverage, Knip and builds |
+| `mise run test` | Shared lint contract and both unit suites |
+| `mise run build locked-power` | One extension, without reloading Cinnamon |
+| `mise run package` | Build and test both ZIPs under CJS |
+| `mise run test:nested window-memory` | Install the ZIP on a disposable Cinnamon desktop |
+| `mise run hooks:install` | Install hk locally with Git 2.54 or later |
+| `mise run ci:local` | Run the verification workflow offline via Arbitre |
+| `mise run ci:local --ref HEAD` | Verify a committed revision in a detached worktree |
+
+Build, test, package and release preparation accept an optional extension name.
+Omit it to run both. Graphical tests require Bubblewrap with user namespaces,
+Mesa, Cinnamon Wayland, GTK 3, Xvfb, xauth, XWayland and dbus-run-session.
+They remain separate from the pre-push checks. On Mint, pre-push checks
+the actual outgoing commits, including native API contracts and CJS tests.
+GitHub runs the portable checks and builds both packages on every pull request
+and push to main.
+
+## Independent releases
+
+1. Match the extension's version in its `package.json` and `resources/metadata.json`.
+2. Run `mise run release:prepare window-memory` and `mise run test:nested window-memory`.
+3. Check `extensions/window-memory/dist/release/vX.Y.Z/`. Tag the tested commit
+   with `window-memory/vX.Y.Z` or `locked-power/vX.Y.Z` for the corresponding extension.
+4. Pushing that tag creates one GitHub draft after verification. Review its
+   ZIP and checksum before publishing manually. A push to main creates no release.

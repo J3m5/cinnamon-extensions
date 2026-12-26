@@ -10,6 +10,9 @@ demande. Elle appelle `Suspend(false)` sur logind sans authentification interact
 Les événements répétés pendant 1,5 seconde sont ignorés. Ctrl+Alt+Fin reste filtré.
 Le déverrouillage ou la désactivation restaure les raccourcis de Cinnamon.
 
+Depuis la [racine du dépôt](../../README.fr.md), ajouter `locked-power` aux tâches
+propres à cette extension. Les chemins des fichiers ci-dessous sont relatifs à ce dossier.
+
 ## Installation depuis une release GitHub
 
 Télécharger `cinnamon-locked-power-vX.Y.Z.zip` et `SHA256SUMS` de la même version.
@@ -21,9 +24,9 @@ dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamo
 Désactiver et sauvegarder une ancienne installation avant remplacement.
 Ne pas mélanger installation manuelle et installation depuis les sources.
 
-La tâche `mise run release:prepare` produit le ZIP et sa somme SHA-256 sous
-`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested` sur Mint.
-À réception du tag stable `vX.Y.Z`, la CI vérifie les versions de `package.json`
+La tâche `mise run release:prepare locked-power` produit le ZIP et sa somme SHA-256 sous
+`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested locked-power` sur Mint.
+À réception du tag stable `locked-power/vX.Y.Z`, la CI vérifie les versions de `package.json`
 et `resources/metadata.json` et prépare un brouillon GitHub. Vérifier les fichiers
 joints avant publication manuelle.
 

@@ -1,0 +1,39 @@
+{
+  "name": "cinnamon-extensions",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "bundle": "pnpm -r run bundle",
+    "check": "vp check && pnpm run typecheck && pnpm run coverage && pnpm run knip && pnpm run bundle",
+    "format": "vp fmt",
+    "format:ci": "vp fmt --check",
+    "lint": "vp lint",
+    "lint:ci": "vp lint",
+    "fix": "vp check --fix",
+    "taze": "taze latest --include-locked --no-github-actions --exclude pnpm --force --fail-on-error --fail-on-outdated",
+    "test": "vp test run tests/lint.test.ts && pnpm -r run test",
+    "coverage": "vp test run tests/lint.test.ts && pnpm -r run coverage",
+    "typecheck": "tsrs --noEmit && pnpm -r run typecheck",
+    "typecheck:tsc": "tsc --noEmit && pnpm -r run typecheck:tsc",
+    "knip": "knip",
+    "deps:update": "taze latest --include-locked --no-github-actions --exclude pnpm --force --fail-on-error --maturity-period 1 -w && pnpm install",
+    "test:mutation": "pnpm -r run test:mutation"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@ts-for-gir/cli": "5.6.0",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "5.0.1",
+    "knip": "6.57.0",
+    "taze": "21.4.0",
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2",
+    "vite-plus": "1.11.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

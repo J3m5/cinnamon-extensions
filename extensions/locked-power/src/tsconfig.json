@@ -1,14 +1,4 @@
 {
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "types": [],
-    "lib": ["ES2022"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "isolatedDeclarations": false,
-    "declaration": false,
-    "declarationMap": false,
-    "incremental": false
-  },
+  "extends": "../../../packages/cinnamon-types/tsconfig.json",
   "include": ["./**/*.ts"]
 }

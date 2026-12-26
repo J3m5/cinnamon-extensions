@@ -1,4 +1,5 @@
 {
+  "tempDirName": "../../.stryker-tmp-locked-power",
   "mutate": ["src/core/*.ts"],
   "testRunner": "command",
   "commandRunner": {

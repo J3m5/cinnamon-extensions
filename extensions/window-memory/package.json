@@ -5,36 +5,15 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "bundle": "vp pack && python3 scripts/extension.py assemble",
-    "check": "vp check && pnpm run typecheck && pnpm run coverage && pnpm run knip && pnpm run bundle",
-    "format": "vp fmt",
-    "format:ci": "vp fmt --check",
-    "lint": "vp lint",
-    "lint:ci": "vp lint",
-    "fix": "vp check --fix",
-    "taze": "taze latest --include-locked --no-github-actions --exclude pnpm --force --fail-on-error --fail-on-outdated",
+    "bundle": "vp pack && python3 ../../packages/cinnamon-tooling/extension.py assemble",
     "test": "vp test run",
     "coverage": "vp test run --coverage",
-    "typecheck": "tsrs --noEmit && tsrs -p src --noEmit",
-    "typecheck:tsc": "tsc --noEmit && tsc -p src --noEmit",
-    "knip": "knip",
-    "deps:update": "taze latest --include-locked --no-github-actions --exclude pnpm --force --fail-on-error --maturity-period 1 -w && pnpm install",
-    "test:mutation": "stryker run"
+    "typecheck": "tsrs -p src --noEmit",
+    "typecheck:tsc": "tsc -p src --noEmit",
+    "test:mutation": "stryker run",
+    "test:nested": "vp test run --config ../../packages/cinnamon-tooling/nested.config.ts"
   },
-  "devDependencies": {
-    "@stryker-mutator/core": "10.2.0",
-    "@ts-for-gir/cli": "5.6.0",
-    "@types/node": "26.6.12",
-    "@vitest/coverage-v8": "5.1.2",
-    "fast-check": "5.0.1",
-    "knip": "6.57.0",
-    "taze": "21.4.0",
-    "tsrs": "7.1.0",
-    "typescript": "7.1.2",
-    "vite-plus": "1.11.1"
-  },
-  "engines": {
-    "node": ">=20.19.0"
-  },
-  "packageManager": "pnpm@12.30.1"
+  "cinnamon": {
+    "uuid": "window-memory@j3m5"
+  }
 }

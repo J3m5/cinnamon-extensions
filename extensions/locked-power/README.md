@@ -8,6 +8,9 @@ the configured power action is suspend and lock-screen shortcuts are allowed. Th
 shortcuts keep their normal permissions. The desktop restores the original bindings on
 unlock or disable. No background service or system configuration change is required.
 
+Run commands from the [workspace root](../../README.md). Use `locked-power`
+for extension-specific tasks. File paths below are relative to this directory.
+
 ## Install from a GitHub release
 
 Download the versioned `cinnamon-locked-power-vX.Y.Z.zip` and `SHA256SUMS`
@@ -19,9 +22,9 @@ to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions p
 Disable and back up any previous copy before replacing it. Keep source-managed
 installations separate from manual installations.
 
-Run `mise run release:prepare` to build the ZIP and checksum under
-`dist/release/vX.Y.Z/`. Run `mise run test:nested` on Mint before tagging.
-A pushed stable `vX.Y.Z` tag must match both version fields in `package.json`
+Run `mise run release:prepare locked-power` to build the ZIP and checksum under
+`dist/release/vX.Y.Z/`. Run `mise run test:nested locked-power` on Mint before tagging.
+A pushed stable `locked-power/vX.Y.Z` tag must match both version fields in `package.json`
 and `resources/metadata.json`. CI creates a draft. Verify the attached ZIP
 and publish the draft manually.
 
@@ -38,7 +41,7 @@ mise run install
 mise run hooks:install
 mise run quality:project
 mise run ci:local
-mise run test:nested
+mise run test:nested locked-power
 ```
 
 The nested scenario uses a virtual keyboard and a fake login manager on a private bus.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test"
-import { runCinnamon } from "../vendor/vitest-cinnamon/session.js"
+import { runCinnamon } from "../../../vendor/vitest-cinnamon/session.js"
 
 describe("Cinnamon Wayland", () => {
   test("loads the release and requests non-interactive suspension only while allowed", async () => {
