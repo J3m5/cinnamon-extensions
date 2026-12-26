@@ -8,10 +8,28 @@ the configured power action is suspend and lock-screen shortcuts are allowed. Th
 shortcuts keep their normal permissions. The desktop restores the original bindings on
 unlock or disable. No background service or system configuration change is required.
 
+## Install from a GitHub release
+
+Download the versioned `cinnamon-locked-power-vX.Y.Z.zip` and `SHA256SUMS`
+from the same release. Run `sha256sum -c SHA256SUMS` in the download directory.
+After a successful check, extract the ZIP into `~/.local/share/cinnamon/extensions/`.
+Confirm that `locked-power-suspend@local/metadata.json` is directly inside that directory.
+For French, copy the extension's `locale/fr/LC_MESSAGES/locked-power-suspend@local.mo`
+to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions panel.
+Disable and back up any previous copy before replacing it. Keep source-managed
+installations separate from manual installations.
+
+Run `mise run release:prepare` to build the ZIP and checksum under
+`dist/release/vX.Y.Z/`. Run `mise run test:nested` on Mint before tagging.
+A pushed stable `vX.Y.Z` tag must match both version fields in `package.json`
+and `resources/metadata.json`. CI creates a draft. Verify the attached ZIP
+and publish the draft manually.
+
 ## Local checks
 
 Review the project, then use mise, Git 2.54+, Python with PyGObject, CJS and gettext.
-The nested test also needs Cinnamon, Xvfb, xauth, XWayland and dbus-run-session.
+The nested test also needs Bubblewrap with user namespaces, Mesa, Cinnamon,
+Xvfb, xauth, XWayland and dbus-run-session.
 
 ```sh
 mise trust
@@ -24,7 +42,8 @@ mise run test:nested
 ```
 
 The nested scenario uses a virtual keyboard and a fake login manager on a private bus.
-Only run trusted scenarios. They retain your user's file permissions.
+It installs the ZIP, disables and re-enables it while locked, then checks cleanup.
+Bubblewrap hides the host bus and network. Only run trusted scenarios.
 The archive is `dist/locked-power-suspend@local.zip`. Building and testing leave
 your desktop unchanged. Installation and activation are separate tasks.
 

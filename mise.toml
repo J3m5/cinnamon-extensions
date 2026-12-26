@@ -137,3 +137,8 @@ run = "python3 scripts/gir.py"
 [tasks."test:mutation"]
 description = "Run Stryker in a temporary copy of the core"
 run = "pnpm run test:mutation"
+
+[tasks."release:prepare"]
+description = "Prepare the versioned installation archive and SHA256SUMS locally"
+depends = ["package"]
+run = "/usr/bin/python3 scripts/extension.py release"

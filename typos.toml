@@ -10,6 +10,10 @@ gir = "gir"
 extend-glob = ["*.fr.md"]
 
 [type.fr-docs.extend-words]
+espaces = "espaces"
+installe = "installe"
+remplacement = "remplacement"
+somme = "somme"
 authentification = "authentification"
 autorisation = "autorisation"
 commandes = "commandes"

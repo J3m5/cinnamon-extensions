@@ -10,6 +10,23 @@ demande. Elle appelle `Suspend(false)` sur logind sans authentification interact
 Les événements répétés pendant 1,5 seconde sont ignorés. Ctrl+Alt+Fin reste filtré.
 Le déverrouillage ou la désactivation restaure les raccourcis de Cinnamon.
 
+## Installation depuis une release GitHub
+
+Télécharger `cinnamon-locked-power-vX.Y.Z.zip` et `SHA256SUMS` de la même version.
+Vérifier avec `sha256sum -c SHA256SUMS` dans le dossier de téléchargement.
+Après vérification, extraire le ZIP dans `~/.local/share/cinnamon/extensions/`.
+Ce dossier doit contenir `locked-power-suspend@local/metadata.json`.
+Pour le français, copier `locale/fr/LC_MESSAGES/locked-power-suspend@local.mo` de l’extension
+dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamon.
+Désactiver et sauvegarder une ancienne installation avant remplacement.
+Ne pas mélanger installation manuelle et installation depuis les sources.
+
+La tâche `mise run release:prepare` produit le ZIP et sa somme SHA-256 sous
+`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested` sur Mint.
+À réception du tag stable `vX.Y.Z`, la CI vérifie les versions de `package.json`
+et `resources/metadata.json` et prépare un brouillon GitHub. Vérifier les fichiers
+joints avant publication manuelle.
+
 ## Développement
 
 Voir les [prérequis et commandes](README.md). Le projet reprend les conventions
@@ -28,7 +45,9 @@ de Window Memory. Le [plan de mutualisation](docs/preset.fr.md) détaille les ch
 | `ci:local`, `ci:local --ref HEAD` | Workflow Arbitre sur les fichiers actuels ou le commit |
 | `deps:check`, `deps:update`, `audit` | Versions des outils, paquets et actions, analyse de sécurité |
 
-Le test imbriqué utilise un bus privé et un faux logind. Le bureau virtuel est
+Le test installe le ZIP dans Bubblewrap avec Mesa et les espaces de noms utilisateur.
+Il désactive et réactive l’extension pendant le verrouillage, sans réseau ni accès au
+bus système de l’hôte. Il utilise un bus privé et un faux logind. Le bureau virtuel est
 verrouillé, puis le mode de saisie du mot de passe est simulé. Le clavier Clutter
 produit les événements du bouton. Les assertions portent sur les appels D-Bus et
 le retour aux raccourcis initiaux. Le scénario attend la fin de la transition de

@@ -32,9 +32,10 @@ et un historique de positions. Le correctif de veille n’a besoin d’aucun des
 
 La copie de `vendor/vitest-cinnamon` provient du dossier `src` du dépôt local
 `vitest-cinnamon`, commit `94e7ada8e7ad62aa19e15ecfb723bacd7476bab0`.
-Elle permet de tester un clone autonome. Lors d’une mise à jour, comparer les deux
-fichiers avec la révision choisie, recopier les sources ensemble, actualiser la
-référence et relancer `mise run test:nested`. Le pilote ne figure pas dans le ZIP.
+Les deux extensions adaptent cette base pour Bubblewrap, Mesa et le contrôle
+des entrées du ZIP. Conserver ces adaptations lors des mises à jour et vérifier
+que les deux copies restent identiques. Relancer `mise run test:nested` dans chaque
+projet. Le pilote ne figure pas dans le ZIP.
 
 ## Critères pour un futur générateur
 

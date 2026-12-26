@@ -63,7 +63,11 @@ def run(query, bus):
         const other=k._lookupEntry('media-keys-'+imports.gi.CDesktopEnums.MediaKeyType.SHUTDOWN)[1];
         if(!b||m._shouldFilterKeybinding(b)||!m._shouldFilterKeybinding(other))
             throw Error('Wrong binding modes');
-        const {Clutter,GLib}=imports.gi;
+        return true;""")
+        send_power()
+
+    def send_power():
+        ev("""const {Clutter,GLib}=imports.gi;
         const seat=Clutter.get_default_backend().get_default_seat();
         global.testKeyboard ??= seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         for(let i=0;i<(m.actionMode===c.ActionMode.LOCK_SCREEN ? 1 : 2);i++){
@@ -94,6 +98,12 @@ def run(query, bus):
     press()
     result["locked"] = calls.copy()
     pump(1.5)
+    extension.toggle(False)
+    result["restoredWhileLocked"] = read() == baseline
+    send_power()
+    result["disabled"] = calls.copy()
+    extension.toggle(True)
+    pump(0.3)
     ev("m.actionMode=c.ActionMode.UNLOCK_SCREEN;return true;")
     press()
     result["prompt"] = calls.copy()
@@ -106,5 +116,10 @@ def run(query, bus):
     result["afterChange"] = calls.copy()
     result["stillLocked"] = ev("return m.screensaverController.locked")
     extension.manage("uninstall")
-    result["restored"] = read() == baseline and not extension.LIVE.exists()
+    result["restored"] = (
+        read() == baseline
+        and not extension.LIVE.exists()
+        and not extension.TRANSLATION.exists()
+        and not extension.running()
+    )
     return result
