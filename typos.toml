@@ -10,6 +10,11 @@ gir = "gir"
 extend-glob = ["README.fr.md", "*.fr.md"]
 
 [type.fr-docs.extend-words]
+espaces = "espaces"
+installe = "installe"
+remplacement = "remplacement"
+somme = "somme"
+virtuels = "virtuels"
 commandes = "commandes"
 persistance = "persistance"
 projet = "projet"

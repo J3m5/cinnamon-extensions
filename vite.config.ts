@@ -124,6 +124,13 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
     options: { typeAware: true, typeCheck: true },
     overrides: [
       {
+        files: ["nested/**", "vendor/vitest-cinnamon/session.ts"],
+        rules: {
+          "oxc/no-async-await": "off",
+          "import/no-relative-parent-imports": "off",
+        },
+      },
+      {
         files: ["tests/**/*.property.test.ts"],
         // Return fast-check 5's promise directly to Vitest.
         rules: { "typescript/promise-function-async": "off" },

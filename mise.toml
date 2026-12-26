@@ -128,7 +128,7 @@ run = "/usr/bin/python3 scripts/contracts.py"
 
 [tasks."test:nested"]
 depends = ["package"]
-run = "/usr/bin/python3 scripts/nested.py"
+run = "pnpm exec vp test run --config nested/vitest.config.ts"
 
 [tasks."test:properties"]
 run = "pnpm exec vp test run tests/geometry.property.test.ts"
@@ -140,3 +140,8 @@ run = "python3 scripts/gir.py"
 [tasks."test:mutation"]
 description = "Run Stryker in a temporary copy of the core"
 run = "pnpm run test:mutation"
+
+[tasks."release:prepare"]
+description = "Prepare the versioned installation archive and SHA256SUMS locally"
+depends = ["package"]
+run = "/usr/bin/python3 scripts/extension.py release"

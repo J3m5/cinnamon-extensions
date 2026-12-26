@@ -66,6 +66,7 @@ interface Preferences {
   readonly finalize: () => void
 }
 export interface Platform {
+  readonly monitorName: (index: number) => string
   readonly desktop: Desktop
   readonly normal: number
   readonly settings: Preferences

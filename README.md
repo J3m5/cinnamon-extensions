@@ -6,6 +6,27 @@ Window Memory is an experimental Cinnamon 6.8 extension for Wayland and XWayland
 Drag a window by its title bar, close it and reopen it. The extension restores
 its position within the work area and keeps the size requested by the application.
 
+## Install from a GitHub release
+
+Download the versioned `window-memory-vX.Y.Z.zip` and `SHA256SUMS`
+from the same release. Run `sha256sum -c SHA256SUMS` in the download directory.
+After a successful check, extract the ZIP into `~/.local/share/cinnamon/extensions/`.
+Confirm that `window-memory@j3m5/metadata.json` is directly inside that directory.
+For French, copy the extension's `locale/fr/LC_MESSAGES/window-memory@j3m5.mo`
+to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions panel.
+Disable and back up any previous copy before replacing it. Keep source-managed
+installations separate from manual installations.
+
+Run `mise run release:prepare` to build the ZIP and checksum under
+`dist/release/vX.Y.Z/`. Run `mise run test:nested` on Mint before tagging.
+A pushed stable `vX.Y.Z` tag must match both version fields in `package.json`
+and `resources/metadata.json`. CI creates a draft. Verify the attached ZIP
+and publish the draft manually.
+
+The mixed-scale test uses virtual 2560×1600 (125%) and 3840×2160 (100%) outputs.
+For duplicate display names, Window Memory uses the connector when available.
+Changing ports may require moving the window again.
+
 ## Build and install
 
 On Linux Mint, install mise, Git, system Python with PyGObject, CJS and gettext.
@@ -80,8 +101,10 @@ Run the following tasks with `mise run <task>`.
 
 ### Desktop tests
 
-The nested test requires Xvfb, xauth, XWayland, dbus-run-session, GTK 3 and
-Cinnamon with nested Wayland support. It creates private settings, user
+The nested Vitest suite requires Bubblewrap (user namespaces enabled), Mesa,
+Xvfb, xauth, XWayland, dbus-run-session, GTK 3 and
+Cinnamon with nested Wayland support. It installs the ZIP in an isolated profile,
+without access to the host bus or network. It creates private settings, user
 directories, a virtual display and a session bus. It moves two GTK windows,
 reloads the extension and reopens the clients in free and tiled modes.
 It checks identity, monitor, position and size. Physical dragging and multi-GPU

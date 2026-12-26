@@ -44,6 +44,7 @@ methods = {
         "allows_move": "->gboolean",
         "move_frame": "gboolean,gint32,gint32->void",
     },
+    Meta.MonitorManager: {"get_monitor_for_connector": "utf8->gint32"},
     Meta.Display: {
         "push_tile": "Meta.Window,Meta.MotionDirection->void",
         "get_n_monitors": "->gint32",
@@ -53,6 +54,7 @@ methods = {
     Cinnamon.Global: {"get_window_actors": "->glist"},
 }
 signals = {
+    Meta.MonitorManager: {"monitors-changed": "->void"},
     Meta.Display: {
         "grab-op-begin": "Meta.Display,Meta.Window,Meta.GrabOp->void",
         "grab-op-end": "Meta.Display,Meta.Window,Meta.GrabOp->void",
@@ -116,8 +118,10 @@ for kind, spec in (("methods", methods), ("signals", signals)):
 adapter = Path("src/types/cinnamon.d.ts").read_text()
 names = set(re.findall(r"readonly ([a-z]+_[a-z_]+): \(", adapter))
 checked = {name for spec in methods.values() for name in spec}
-if names != checked:
-    issues.append(f"Adapter/API method list mismatch: {names ^ checked}")
+# MonitorManager is accessed by the Cinnamon loader, outside the TS adapter.
+adapter_methods = checked - set(methods[Meta.MonitorManager])
+if names != adapter_methods:
+    issues.append(f"Adapter/API method list mismatch: {names ^ adapter_methods}")
 if issues:
     raise SystemExit("\n".join(issues))
 print(

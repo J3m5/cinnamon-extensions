@@ -60,9 +60,8 @@ export const start = (platform: Platform): (() => void) => {
     )
   }
   const names = (): string[] =>
-    Array.from(
-      { length: display.get_n_monitors() },
-      (_, i) => display.get_monitor_name(i) ?? ""
+    Array.from({ length: display.get_n_monitors() }, (_, i) =>
+      platform.monitorName(i)
     )
   const others = (win: ClientWindow): ClientWindow[] =>
     [...watches.entries()]
@@ -86,7 +85,7 @@ export const start = (platform: Platform): (() => void) => {
     if (frame.width <= 0 || frame.height <= 0) {
       return undefined
     }
-    const monitor = display.get_monitor_name(index) ?? ""
+    const monitor = platform.monitorName(index)
     return {
       key,
       monitor,
@@ -165,6 +164,7 @@ export const start = (platform: Platform): (() => void) => {
     if (
       prior !== undefined &&
       prior.monitor !== current.monitor &&
+      prior.monitor !== display.get_monitor_name(win.get_monitor()) &&
       findMonitor(names(), prior.monitor, -1) < 0
     ) {
       return

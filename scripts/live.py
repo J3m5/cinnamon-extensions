@@ -43,26 +43,46 @@ def query(script):
     return json.loads(raw)
 
 
-def sample(backend, on_ready=None):
+def sample(backend, on_ready=None, *, expected=None, monitor=None, observe=None):
     process = subprocess.Popen(
         [sys.executable, "-c", window_code], env={**os.environ, "GDK_BACKEND": backend}
     )
     try:
-        time.sleep(1)
-        if on_ready is not None:
-            on_ready(process.pid)
-        result = query(
-            """(() => {
+        script = """(() => {
         const w = global.get_window_actors().map(a=>a.get_meta_window()).find(w=>w && w.get_pid() === PROBE_PID && w.get_title() === "Window Memory test");
         if (!w) return null;
         const r=w.get_frame_rect(), i=w.get_monitor(), a=w.get_work_area_for_monitor(i);
         return [(w.get_wm_class() || "").toLowerCase(),(w.get_wm_class_instance() || "").toLowerCase(),
-        global.display.get_monitor_name(i), r.x-a.x, r.y-a.y, r.width, r.height, w.get_client_type()];
+        global.display.get_monitor_name(i), r.x-a.x, r.y-a.y, r.width, r.height, w.get_client_type(),i];
         })()""".replace("PROBE_PID", str(process.pid))
-        )
-        if not result or not result[0]:
-            raise RuntimeError(f"No {backend} probe")
-        return result
+        # The extension waits for stable geometry after mapping. Starting that
+        # clock at process creation races GTK startup on a busy compositor.
+        deadline = time.monotonic() + 3
+        while not (row := query(script)) or not row[0]:
+            if process.poll() is not None or time.monotonic() >= deadline:
+                raise RuntimeError(f"No {backend} probe")
+            time.sleep(0.05)
+        if on_ready is not None:
+            time.sleep(0.85)
+            on_ready(process.pid)
+        elif expected is None:
+            time.sleep(1)
+        deadline = time.monotonic() + 3
+        while True:
+            row = query(script)
+            if (
+                row
+                and (expected is None or row[:-1] == expected)
+                and (monitor is None or row[-1] == monitor)
+            ):
+                if observe is not None:
+                    observe(process.pid)
+                return row[:-1]
+            if time.monotonic() >= deadline:
+                raise RuntimeError(
+                    f"{backend}: expected {expected} on {monitor}, got {row}"
+                )
+            time.sleep(0.08)
     finally:
         process.terminate()
         process.wait(timeout=3)

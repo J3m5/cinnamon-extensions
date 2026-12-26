@@ -24,14 +24,67 @@ function writeState(directory, file, value) {
         Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null);
 }
 
+// Muffin can give two outputs the same human-readable label. Resolve their
+// connectors asynchronously: DisplayConfig runs on our own main loop.
+function monitorLabels() {
+    const display = global.display;
+    const manager = Meta.MonitorManager?.get();
+    let pending = null;
+    let labels = [];
+    function refresh() {
+        pending?.cancel();
+        pending = null;
+        const names = Array.from({length: display.get_n_monitors()},
+            (_, i) => display.get_monitor_name(i) ?? "");
+        labels = names;
+        if (!manager || new Set(names).size === names.length) return;
+
+        const request = new Gio.Cancellable();
+        pending = request;
+        const service = "org.cinnamon.Muffin.DisplayConfig";
+        Gio.DBus.session.call(service, "/org/cinnamon/Muffin/DisplayConfig",
+            service, "GetCurrentState", null, null, Gio.DBusCallFlags.NONE,
+            2000, request, (bus, result) => {
+                if (request.is_cancelled()) return;
+                try {
+                    const [, , logical] = bus.call_finish(result).deepUnpack();
+                    const next = names.slice();
+                    for (const [, , , , , outputs] of logical) {
+                        if (outputs.length !== 1) continue;
+                        const connector = outputs[0][0];
+                        const index = manager.get_monitor_for_connector(connector);
+                        if (index >= 0 && index < names.length &&
+                            names.indexOf(names[index]) !== names.lastIndexOf(names[index]))
+                            next[index] = names[index] + " [" + connector + "]";
+                    }
+                    labels = next;
+                } catch (error) {
+                    global.logError(error, uuid);
+                }
+            });
+    }
+    refresh();
+    const id = manager?.connect("monitors-changed", refresh);
+    return {
+        name: index => labels[index] ?? "",
+        dispose() {
+            pending?.cancel();
+            if (id) manager.disconnect(id);
+        },
+    };
+}
+
 function enable() {
     if (stop) return;
     const directory = GLib.build_filenamev([GLib.get_user_state_dir(), uuid]);
     const file = Gio.File.new_for_path(GLib.build_filenamev([directory, "positions.json"]));
     settings = new Settings.ExtensionSettings({}, uuid);
+    let monitors;
     try {
+        monitors = monitorLabels();
         let legacy = null;
-        stop = WindowMemory.start({
+        const shutdown = WindowMemory.start({
+            monitorName: monitors.name,
             desktop: global,
             normal: Meta.WindowType.NORMAL,
             settings,
@@ -59,7 +112,12 @@ function enable() {
             }),
             cancel: id => GLib.source_remove(id),
         });
+        stop = () => {
+            monitors.dispose();
+            shutdown();
+        };
     } catch (error) {
+        monitors?.dispose();
         disable();
         throw error;
     }

@@ -8,6 +8,27 @@ Extension TypeScript pour Cinnamon 6.8 sous Wayland et XWayland. Déplacer une f
 avec sa barre de titre, la fermer et la rouvrir. Window Memory conserve la taille demandée
 par l’application et restaure sa position dans la zone utile de l’écran.
 
+## Installation depuis une release GitHub
+
+Télécharger `window-memory-vX.Y.Z.zip` et `SHA256SUMS` de la même version.
+Vérifier avec `sha256sum -c SHA256SUMS` dans le dossier de téléchargement.
+Après vérification, extraire le ZIP dans `~/.local/share/cinnamon/extensions/`.
+Ce dossier doit contenir `window-memory@j3m5/metadata.json`.
+Pour le français, copier `locale/fr/LC_MESSAGES/window-memory@j3m5.mo` de l’extension
+dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamon.
+Désactiver et sauvegarder une ancienne installation avant remplacement.
+Ne pas mélanger installation manuelle et installation depuis les sources.
+
+La tâche `mise run release:prepare` produit le ZIP et sa somme SHA-256 sous
+`dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested` sur Mint.
+À réception du tag stable `vX.Y.Z`, la CI vérifie les versions de `package.json`
+et `resources/metadata.json` et prépare un brouillon GitHub. Vérifier les fichiers
+joints avant publication manuelle.
+
+Le test utilise deux écrans virtuels de 2560×1600 à 125 % et de 3840×2160 à 100 %.
+Pour deux écrans de même nom, Window Memory utilise le connecteur si possible.
+Après un changement de port, un nouveau déplacement peut être nécessaire.
+
 ## Utilisation
 
 Dans les paramètres de Cinnamon, ouvrir **Extensions**, puis la configuration de
@@ -114,7 +135,9 @@ Les sorties de certaines méthodes natives deviennent des valeurs de retour dans
 
 ### Test graphique isolé
 
-Prévoir Xvfb, xauth, XWayland, dbus-run-session, GTK 3 et Cinnamon avec support Wayland imbriqué.
+Prévoir Bubblewrap avec espaces de noms utilisateur, Mesa,
+Xvfb, xauth, XWayland, dbus-run-session, GTK 3 et Cinnamon avec support Wayland imbriqué.
+Vitest installe le contenu du ZIP sans accès au réseau ni au bus système de l’hôte.
 Le test crée ses propres répertoires utilisateur, paramètres, écran virtuel et bus de session.
 Il lance deux clients GTK, déplace leurs fenêtres et teste les deux quarts inférieurs
 dans ce bureau privé. Après désactivation et réactivation de l’extension, il rouvre les deux

@@ -1,6 +1,8 @@
 """Build and manage the local Cinnamon extension without changing other applets."""
 
+import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -41,11 +43,39 @@ def assemble():
 def package():
     with zipfile.ZipFile(ARCHIVE, "w", zipfile.ZIP_DEFLATED) as bundle:
         for name in ("metadata.json", "settings-schema.json", "extension.js", MO):
-            bundle.write(OUT / name, Path(UUID) / name)
+            # Keep archive timestamps and permissions independent of the builder.
+            entry = zipfile.ZipInfo(str(Path(UUID) / name))
+            entry.external_attr = 0o100644 << 16
+            bundle.writestr(entry, (OUT / name).read_bytes(), zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(ARCHIVE) as bundle:
         if bundle.testzip() is not None:
             raise SystemExit("Invalid archive")
     print(ARCHIVE)
+
+
+def release(tag):
+    project = json.loads((ROOT / "package.json").read_text())
+    version = project["version"]
+    if (
+        not re.fullmatch(r"v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}", tag)
+        or tag != f"v{version}"
+    ):
+        raise SystemExit(f"Expected stable tag v{version}")
+    with zipfile.ZipFile(ARCHIVE) as bundle:
+        metadata = json.loads(bundle.read(f"{UUID}/metadata.json"))
+        if (
+            metadata["uuid"] != UUID
+            or metadata["version"] != version
+            or bundle.testzip()
+        ):
+            raise SystemExit("Release ZIP does not match package metadata")
+    output = DIST / "release" / tag
+    output.mkdir(parents=True, exist_ok=True)
+    asset = output / f"{project['name']}-{tag}.zip"
+    shutil.copyfile(ARCHIVE, asset)
+    digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+    (output / "SHA256SUMS").write_text(f"{digest}  {asset.name}\n")
+    print(asset)
 
 
 def running():
@@ -135,6 +165,12 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action == "assemble":
         assemble()
+    elif action == "release":
+        release(
+            sys.argv[2]
+            if len(sys.argv) > 2
+            else "v" + json.loads((ROOT / "package.json").read_text())["version"]
+        )
     elif action == "package":
         package()
     else:

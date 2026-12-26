@@ -1,6 +1,6 @@
 {
   // scripts/gir.py calls this local CLI directly.
   "ignoreDependencies": ["@ts-for-gir/cli"],
-  "entry": ["tests/*.test.ts", "scripts/*.cjs"],
+  "entry": ["nested/*.ts", "tests/*.test.ts", "scripts/*.cjs"],
   "ignore": ["tests/fixtures/lint/invalid.ts"],
 }

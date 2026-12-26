@@ -55,6 +55,7 @@ const display = {
 }
 const manager = signals()
 const platform = {
+  monitorName: (i) => display.get_monitor_name(i),
   desktop: {
     display,
     window_manager: manager,
