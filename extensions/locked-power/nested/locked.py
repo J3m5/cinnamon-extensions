@@ -1,11 +1,9 @@
 """Drive the installed extension on a private Cinnamon desktop."""
 
-import sys
 import time
 from pathlib import Path
 from gi.repository import Gio, GLib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import extension
 
 

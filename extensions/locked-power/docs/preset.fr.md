@@ -30,8 +30,8 @@ et un historique de positions. Le correctif de veille n’a besoin d’aucun des
 
 ## Pilote partagé
 
-Le pilote partagé dans `vendor/vitest-cinnamon` provient du commit
-`94e7ada8e7ad62aa19e15ecfb723bacd7476bab0` du dépôt local `vitest-cinnamon`.
+Le pilote `vitest-cinnamon` est une dépendance de développement du workspace.
+Chaque scénario déclare ses fichiers et le contenu attendu de son archive.
 Il utilise Bubblewrap et Mesa et vérifie le contenu des ZIP. Après une modification,
 relancer `mise run test:nested` depuis la racine pour vérifier les deux extensions.
 Le pilote ne figure pas dans les ZIP.

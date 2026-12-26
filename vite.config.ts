@@ -124,11 +124,7 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
     options: { typeAware: true, typeCheck: true },
     overrides: [
       {
-        files: [
-          "**/nested/**",
-          "vendor/vitest-cinnamon/session.ts",
-          "extensions/*/vite.config.ts",
-        ],
+        files: ["**/nested/**", "extensions/*/vite.config.ts"],
         rules: {
           "oxc/no-async-await": "off",
           "import/no-relative-parent-imports": "off",

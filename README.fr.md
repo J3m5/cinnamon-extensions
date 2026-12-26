@@ -42,7 +42,11 @@ mise run ci:local
 mise run ci:local --ref HEAD
 ```
 
-Le test graphique utilise un bureau Cinnamon privé. Les contrôles avant push
+Le test graphique utilise un bureau Cinnamon privé. En attendant une version
+publique, pnpm installe le pilote `vitest-cinnamon` depuis l’archive de `tools/`.
+Le verrou pnpm en fixe l’intégrité. Le pilote reste hors des deux ZIP.
+
+Les contrôles avant push
 utilisent Arbitre hors ligne et vérifient les commits sortants, les contrats
 natifs et les tests CJS. Voir les [prérequis](README.md#development).
 

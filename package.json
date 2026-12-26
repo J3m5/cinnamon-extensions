@@ -30,7 +30,8 @@
     "taze": "21.4.0",
     "tsrs": "7.1.0",
     "typescript": "7.1.2",
-    "vite-plus": "1.11.1"
+    "vite-plus": "1.11.1",
+    "vitest-cinnamon": "file:tools/vitest-cinnamon-0.2.0.tgz"
   },
   "engines": {
     "node": ">=20.19.0"

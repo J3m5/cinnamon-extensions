@@ -1,49 +1,21 @@
 import time
-from gi.repository import GLib
 import extension
 from live import sample
 
-MONITORS = {
-    "MUFFIN_DEBUG_NUM_DUMMY_MONITORS": "2",
-    "MUFFIN_DEBUG_DUMMY_MODE_SPECS": "2560x1600:3840x2160",
-    "MUFFIN_DEBUG_DUMMY_MONITOR_SCALES": "1.25,1",
-}
-
-
-def configure(bus):
-    name = "org.cinnamon.Muffin.DisplayConfig"
-
-    def call(method, args=None):
-        return bus.call_sync(
-            name,
-            "/org/cinnamon/Muffin/DisplayConfig",
-            name,
-            method,
-            args,
-            None,
-            0,
-            3000,
-            None,
-        ).unpack()
-
-    serial, physical, *_ = call("GetCurrentState")
-    layout = []
-    for i, (width, height, scale, x) in enumerate(
-        [(2560, 1600, 1.25, 0), (3840, 2160, 1.0, 2048)]
-    ):
-        spec, modes, _ = physical[i]
-        mode = next(m[0] for m in modes if m[1:3] == (width, height))
-        layout.append((x, 0, scale, 0, i == 0, [(spec[0], mode, {})]))
-    call(
-        "ApplyMonitorsConfig",
-        GLib.Variant("(uua(iiduba(ssa{sv}))a{sv})", (serial, 1, layout, {})),
-    )
-    time.sleep(0.8)
-    return call("GetCurrentState")[2]
-
 
 def run(query, bus):
-    layout = configure(bus)
+    name = "org.cinnamon.Muffin.DisplayConfig"
+    layout = bus.call_sync(
+        name,
+        "/org/cinnamon/Muffin/DisplayConfig",
+        name,
+        "GetCurrentState",
+        None,
+        None,
+        0,
+        3000,
+        None,
+    ).unpack()[2]
     extension.manage("install")
     extension.toggle(True)
     result = {

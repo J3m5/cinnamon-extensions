@@ -37,8 +37,11 @@ The root owns the pnpm workspace, lockfiles, hooks and CI. Each directory in
 `extensions/` owns its manifest, resources, local API declarations and tests.
 Shared packaging and Vite+ settings live in `packages/cinnamon-tooling/`.
 The Cinnamon compiler settings and GIR verification tool live in
-`packages/cinnamon-types/`. The adapted test driver in `vendor/vitest-cinnamon/`
-runs only trusted scenarios under Bubblewrap with private displays and buses.
+`packages/cinnamon-types/`.
+The test dependency `vitest-cinnamon` runs trusted scenarios under Bubblewrap
+with private displays and buses. Until a public release is available, pnpm
+uses the prebuilt archive in `tools/` with integrity pinned in the lockfile.
+Neither extension ZIP includes the driver.
 
 | Command | Scope |
 | --- | --- |
