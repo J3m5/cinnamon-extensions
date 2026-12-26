@@ -39,7 +39,7 @@ Shared packaging and Vite+ settings live in `packages/cinnamon-tooling/`.
 The Cinnamon compiler settings and GIR verification tool live in
 `packages/cinnamon-types/`.
 
-pnpm installs [both v0.3.0-rc.1 packages][rc]
+pnpm installs [both v0.3.0-rc.2 packages][rc]
 from GitHub Releases without a token and checks their integrity against the
 lockfile. `vp build` uses `vite-plugin-cinnamon` to compile each extension.
 The native `vitest-cinnamon` pool runs trusted TypeScript suites in a separate
@@ -80,4 +80,4 @@ and push to main.
 4. Pushing that tag creates one GitHub draft after verification. Review its
    ZIP and checksum before publishing manually. A push to main creates no release.
 
-[rc]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0-rc.1
+[rc]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0-rc.2
