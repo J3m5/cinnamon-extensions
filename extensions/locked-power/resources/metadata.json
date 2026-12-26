@@ -1,0 +1,7 @@
+{
+  "uuid": "locked-power-suspend@local",
+  "name": "Suspend with the power button",
+  "description": "Allow the power button to suspend a locked Cinnamon Wayland session.",
+  "version": "1.0.0",
+  "cinnamon-version": ["6.8"]
+}

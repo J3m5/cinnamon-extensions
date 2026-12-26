@@ -1,0 +1,23 @@
+{
+  "mutate": ["src/core/*.ts"],
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "vp test run tests/power.test.ts tests/power.property.test.ts"
+  },
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": {
+    "fileName": "dist/mutation.json"
+  },
+  "timeoutMS": 30000,
+  "plugins": [],
+  "ignorePatterns": [
+    "**/*",
+    "!src/**",
+    "!tests/**",
+    "!vite.config.ts",
+    "!package.json",
+    "!tsconfig.json"
+  ]
+}
