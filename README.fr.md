@@ -43,7 +43,7 @@ mise run ci:local
 mise run ci:local --ref HEAD
 ```
 
-pnpm installe les [deux paquets de la préversion v0.3.0-rc.2][rc]
+pnpm installe les [deux paquets de la version 0.3.0][release]
 depuis GitHub Releases sans jeton et vérifie leurs empreintes. Le plugin
 `vite-plugin-cinnamon` compile les extensions avec `vp build`. Les outils
 de test restent hors des ZIP.
@@ -69,4 +69,4 @@ Seul un tag de la forme
 `window-memory/vX.Y.Z` ou `locked-power/vX.Y.Z` prépare un brouillon GitHub
 pour l’extension concernée. La publication finale reste manuelle.
 
-[rc]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0-rc.2
+[release]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0

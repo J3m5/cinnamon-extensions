@@ -218,14 +218,14 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       vite-plugin-cinnamon:
-        specifier: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vite-plugin-cinnamon-0.3.0-rc.2.tgz
-        version: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vite-plugin-cinnamon-0.3.0-rc.2.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+        specifier: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vite-plugin-cinnamon-0.3.0.tgz
+        version: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vite-plugin-cinnamon-0.3.0.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
       vite-plus:
         specifier: 1.12.0
         version: 1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)
       vitest-cinnamon:
-        specifier: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vitest-cinnamon-0.3.0-rc.2.tgz
-        version: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vitest-cinnamon-0.3.0-rc.2.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+        specifier: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vitest-cinnamon-0.3.0.tgz
+        version: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vitest-cinnamon-0.3.0.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
 
   extensions/locked-power: {}
 
@@ -2455,9 +2455,9 @@ packages:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
 
-  vite-plugin-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vite-plugin-cinnamon-0.3.0-rc.2.tgz:
-    resolution: {integrity: sha512-msej8S1cBXbECqWFv8U2fJOd9xxSBLS0RE52RM3Z/vbYsz19R1AX3604WFl1yQ50yXx3YjnCjRCnPrlrszQP5w==, tarball: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vite-plugin-cinnamon-0.3.0-rc.2.tgz}
-    version: 0.3.0-rc.2
+  vite-plugin-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vite-plugin-cinnamon-0.3.0.tgz:
+    resolution: {integrity: sha512-YTNgWOXNn8ew33qJZi0fhY05WOUScDDyX07Fwoc8DHtTjTm/Y4TWuYAWhlMfT0Up4H0V++OfYXK4q2WppfgitA==, tarball: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vite-plugin-cinnamon-0.3.0.tgz}
+    version: 0.3.0
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       vite-plus: 1.12.0
@@ -2478,9 +2478,9 @@ packages:
       playwright:
         optional: true
 
-  vitest-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vitest-cinnamon-0.3.0-rc.2.tgz:
-    resolution: {integrity: sha512-2RkRRvt60ZzNVNsOrAmoKOg9H7nZwDSNzF59QO38jtq5WblV8POq0cxn+s7iLATnsc/sRsIqshRYR5CZnyxpmQ==, tarball: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vitest-cinnamon-0.3.0-rc.2.tgz}
-    version: 0.3.0-rc.2
+  vitest-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vitest-cinnamon-0.3.0.tgz:
+    resolution: {integrity: sha512-hpk/HUkX5c4D4gambUyMqfcn99LLFdl0DDskKLjImPbWKrC2QKRWQxHOP2cmO1GtjKr8SXBCxDzOWJ9sT7Y9iA==, tarball: https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vitest-cinnamon-0.3.0.tgz}
+    version: 0.3.0
     engines: {node: '>=20.19.0'}
     peerDependencies:
       vite-plus: 1.12.0
@@ -4507,7 +4507,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite-plugin-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vite-plugin-cinnamon-0.3.0-rc.2.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)):
+  vite-plugin-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vite-plugin-cinnamon-0.3.0.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)):
     dependencies:
       vite-plus: 1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)
 
@@ -4573,7 +4573,7 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vitest-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.2/vitest-cinnamon-0.3.0-rc.2.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)):
+  vitest-cinnamon@https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0/vitest-cinnamon-0.3.0.tgz(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)):
     optionalDependencies:
       vite-plus: 1.12.0(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)
 
