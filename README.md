@@ -38,11 +38,14 @@ The root owns the pnpm workspace, lockfiles, hooks and CI. Each directory in
 Shared packaging and Vite+ settings live in `packages/cinnamon-tooling/`.
 The Cinnamon compiler settings and GIR verification tool live in
 `packages/cinnamon-types/`.
-The [vitest-cinnamon](https://github.com/J3m5/vitest-cinnamon) test driver
-runs trusted scenarios under Bubblewrap with private displays and buses.
-pnpm installs the prebuilt archive from GitHub Releases and checks its
-integrity against the lockfile. No token is required.
-Neither extension ZIP includes the driver.
+
+pnpm installs [both v0.3.0-rc.1 packages][rc]
+from GitHub Releases without a token and checks their integrity against the
+lockfile. `vp build` uses `vite-plugin-cinnamon` to compile each extension.
+The native `vitest-cinnamon` pool runs trusted TypeScript suites in a separate
+Cinnamon desktop per file. Keep Vite+ 1.12.0 pinned for its Vitest 5.1.2 APIs.
+The Python scenarios remain available as a compatibility check. Both modes
+use Bubblewrap with private displays and buses. Neither ZIP ships test tools.
 
 | Command | Scope |
 | --- | --- |
@@ -50,7 +53,8 @@ Neither extension ZIP includes the driver.
 | `mise run test` | Shared lint contract and both unit suites |
 | `mise run build locked-power` | One extension, without reloading Cinnamon |
 | `mise run package` | Build and test both ZIPs under CJS |
-| `mise run test:nested window-memory` | Install the ZIP on a disposable Cinnamon desktop |
+| `mise run test:native window-memory` | Run the ZIP's TypeScript tests inside Cinnamon |
+| `mise run test:nested window-memory` | Run the Python scenarios against the ZIP |
 | `mise run hooks:install` | Install hk locally with Git 2.54 or later |
 | `mise run ci:local` | Run the verification workflow offline via Arbitre |
 | `mise run ci:local --ref HEAD` | Verify a committed revision in a detached worktree |
@@ -58,6 +62,7 @@ Neither extension ZIP includes the driver.
 Build, test, package and release preparation accept an optional extension name.
 Omit it to run both. Graphical tests require Bubblewrap with user namespaces,
 Mesa, Cinnamon Wayland, GTK 3, Xvfb, xauth, XWayland and dbus-run-session.
+Python scenarios also need system Python 3 with PyGObject.
 They remain separate from the pre-push checks. On Mint, pre-push checks
 the actual outgoing commits, including native API contracts and CJS tests.
 GitHub runs the portable checks and builds both packages on every pull request
@@ -66,8 +71,11 @@ and push to main.
 ## Independent releases
 
 1. Match the extension's version in its `package.json` and `resources/metadata.json`.
-2. Run `mise run release:prepare window-memory` and `mise run test:nested window-memory`.
+2. Run `mise run release:prepare window-memory`, `mise run test:native window-memory`
+   and `mise run test:nested window-memory`.
 3. Check `extensions/window-memory/dist/release/vX.Y.Z/`. Tag the tested commit
    with `window-memory/vX.Y.Z` or `locked-power/vX.Y.Z` for the corresponding extension.
 4. Pushing that tag creates one GitHub draft after verification. Review its
    ZIP and checksum before publishing manually. A push to main creates no release.
+
+[rc]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0-rc.1

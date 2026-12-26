@@ -1,3 +1,4 @@
+import { cinnamon } from "vite-plugin-cinnamon"
 import { defineConfig } from "vite-plus"
 
 export const extensionConfig = (
@@ -14,14 +15,5 @@ export const extensionConfig = (
         thresholds: { lines: 90, functions: 90, statements: 90, branches: 80 },
       },
     },
-    pack: {
-      entry: ["src/extension.ts"],
-      platform: "neutral",
-      format: ["iife"],
-      globalName,
-      target: "es2022",
-      dts: false,
-      outDir: "dist/bundle",
-      tsconfig: "src/tsconfig.json",
-    },
+    plugins: [cinnamon({ entry: "src/extension.ts", globalName })],
   })

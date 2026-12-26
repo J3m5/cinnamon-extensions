@@ -30,11 +30,12 @@
     "taze": "21.4.0",
     "tsrs": "7.1.0",
     "typescript": "7.1.2",
+    "vite-plugin-cinnamon": "https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.1/vite-plugin-cinnamon-0.3.0-rc.1.tgz",
     "vite-plus": "1.12.0",
-    "vitest-cinnamon": "https://github.com/J3m5/vitest-cinnamon/releases/download/v0.2.0/vitest-cinnamon-0.2.0.tgz"
+    "vitest-cinnamon": "https://github.com/J3m5/vitest-cinnamon/releases/download/v0.3.0-rc.1/vitest-cinnamon-0.3.0-rc.1.tgz"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "packageManager": "pnpm@12.30.1"
 }

@@ -1,3 +1,4 @@
+import { archive, monitors } from "./fixture.js"
 import { expect, test } from "vite-plus/test"
 import { runCinnamon } from "vitest-cinnamon"
 
@@ -7,14 +8,7 @@ const fixture = {
     "package.json": "package.json",
     "live.py": "scripts/live.py",
   },
-  archive: {
-    path: "dist/window-memory@j3m5.zip",
-    uuid: "window-memory@j3m5",
-    assets: [
-      "settings-schema.json",
-      "locale/fr/LC_MESSAGES/window-memory@j3m5.mo",
-    ],
-  },
+  archive,
 } as const
 
 test("restores free and tiled GTK windows after reloading the ZIP in Cinnamon", async () => {
@@ -29,10 +23,7 @@ test("restores free and tiled GTK windows after reloading the ZIP in Cinnamon", 
 test("distinguishes equally named outputs at 125% and 100% after reload", async () => {
   const result = await runCinnamon("nested/mixed.py", {
     ...fixture,
-    monitors: [
-      { width: 2560, height: 1600, scale: 1.25 },
-      { width: 3840, height: 2160, scale: 1 },
-    ],
+    monitors,
   })
   expect(result).toEqual({
     sameName: true,

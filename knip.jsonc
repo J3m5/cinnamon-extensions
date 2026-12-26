@@ -6,7 +6,12 @@
       "ignore": ["tests/fixtures/lint/invalid.ts"],
     },
     "extensions/*": {
-      "entry": ["nested/*.ts", "tests/*.test.ts", "scripts/*.cjs"],
+      "entry": [
+        "src/extension.ts",
+        "nested/*.ts",
+        "tests/*.test.ts",
+        "scripts/*.cjs",
+      ],
     },
   },
 }

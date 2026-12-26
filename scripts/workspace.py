@@ -30,6 +30,7 @@ def task(project, action):
         "test:cjs",
         "test:integration",
         "test:nested",
+        "test:native",
         "release:prepare",
         "install",
         "reload",
@@ -79,7 +80,7 @@ def task(project, action):
         run("journalctl", "--user", "-b", "--no-pager", "-n", "40", "--grep", uuid)
     elif action in DESKTOP:
         manage(action)
-    elif action in {"test", "test:nested", "test:mutation", "coverage", "typecheck"}:
+    elif action in {"test", "test:native", "test:nested", "test:mutation", "coverage", "typecheck"}:
         run("pnpm", "run", action)
     else:
         raise SystemExit(f"Unknown action: {action}")

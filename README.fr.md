@@ -32,20 +32,26 @@ le nom de l’extension.
 ## Développement
 
 Le workspace pnpm, les verrous, les hooks hk et la CI sont communs.
-Les tâches `build`, `test`, `package`, `test:nested` et `release:prepare`
+Les tâches `build`, `test`, `package`, `test:native`, `test:nested` et `release:prepare`
 ciblent les deux extensions par défaut. Ajouter un nom pour en sélectionner une.
 
 ```sh
 mise run quality:project
+mise run test:native window-memory
 mise run test:nested locked-power
 mise run ci:local
 mise run ci:local --ref HEAD
 ```
 
-Le test graphique utilise un bureau Cinnamon privé.
-pnpm installe [vitest-cinnamon](https://github.com/J3m5/vitest-cinnamon)
-depuis GitHub Releases sans jeton et vérifie l’intégrité de l’archive
-à partir du fichier de verrouillage. Le pilote reste hors des deux ZIP.
+pnpm installe les [deux paquets de la préversion v0.3.0-rc.1][rc]
+depuis GitHub Releases sans jeton et vérifie leurs empreintes. Le plugin
+`vite-plugin-cinnamon` compile les extensions avec `vp build`. Les outils
+de test restent hors des ZIP.
+
+La tâche `test:native` exécute les tests TypeScript dans un bureau Cinnamon
+privé par fichier. Conserver Vite+ 1.12.0 pour les API internes de Vitest 5.1.2.
+La tâche `test:nested` conserve les scénarios Python pour comparaison.
+Les deux modes utilisent des écrans et des bus privés sous Bubblewrap.
 
 Les contrôles avant push
 utilisent Arbitre hors ligne et vérifient les commits sortants, les contrats
@@ -55,6 +61,9 @@ natifs et les tests CJS. Voir les [prérequis](README.md#development).
 
 Chaque extension conserve son numéro dans son propre `package.json` et dans
 `resources/metadata.json`. Vérifier le ZIP avec `mise run release:prepare` et
-le bureau privé avec `mise run test:nested`. Seul un tag de la forme
+les deux modes avec `mise run test:native` et `mise run test:nested`.
+Seul un tag de la forme
 `window-memory/vX.Y.Z` ou `locked-power/vX.Y.Z` prépare un brouillon GitHub
 pour l’extension concernée. La publication finale reste manuelle.
+
+[rc]: https://github.com/J3m5/vitest-cinnamon/releases/tag/v0.3.0-rc.1

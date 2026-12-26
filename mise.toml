@@ -105,6 +105,10 @@ run = '/usr/bin/python3 scripts/workspace.py test:contracts "$usage_extension"'
 usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
 run = '/usr/bin/python3 scripts/workspace.py test:mutation "$usage_extension"'
 
+[tasks."test:native"]
+usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
+run = '/usr/bin/python3 scripts/workspace.py test:native "$usage_extension"'
+
 [tasks."test:nested"]
 usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
 run = '/usr/bin/python3 scripts/workspace.py test:nested "$usage_extension"'

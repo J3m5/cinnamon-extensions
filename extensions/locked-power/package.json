@@ -5,12 +5,13 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "bundle": "vp pack && python3 ../../packages/cinnamon-tooling/extension.py assemble",
+    "bundle": "vp build && python3 ../../packages/cinnamon-tooling/extension.py assemble",
     "test": "vp test run",
     "coverage": "vp test run --coverage",
     "typecheck": "tsrs -p src --noEmit",
     "typecheck:tsc": "tsc -p src --noEmit",
     "test:mutation": "stryker run",
+    "test:native": "vp test run --config nested/native.config.ts",
     "test:nested": "vp test run --config ../../packages/cinnamon-tooling/nested.config.ts"
   },
   "cinnamon": {

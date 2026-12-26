@@ -1,3 +1,4 @@
+import { archive } from "./fixture.js"
 import { describe, expect, test } from "vite-plus/test"
 import { runCinnamon } from "vitest-cinnamon"
 
@@ -8,11 +9,7 @@ describe("Cinnamon Wayland", () => {
         "extension.py": "../../packages/cinnamon-tooling/extension.py",
         "package.json": "package.json",
       },
-      archive: {
-        path: "dist/locked-power-suspend@local.zip",
-        uuid: "locked-power-suspend@local",
-        assets: ["locale/fr/LC_MESSAGES/locked-power-suspend@local.mo"],
-      },
+      archive,
     })
     const call = ["Suspend", false]
     expect(result).toEqual({
