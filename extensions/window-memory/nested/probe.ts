@@ -12,7 +12,10 @@ interface Rect {
   readonly width: number
   readonly height: number
 }
+type Backend = "wayland" | "x11"
 interface Window {
+  readonly get_wm_class: () => string | null
+  readonly get_wm_class_instance: () => string | null
   readonly get_title: () => string
   readonly get_pid: () => number
   readonly get_monitor: () => number
@@ -27,11 +30,22 @@ declare const global: {
   get_window_actors: () => readonly {
     readonly get_meta_window: () => Window | null
   }[]
-  display: { push_tile: (win: Window, direction: number) => void }
+  display: {
+    get_monitor_name: (index: number) => string
+    push_tile: (win: Window, direction: number) => void
+  }
 }
 declare const imports: {
   gi: {
-    Meta: { MotionDirection: { LEFT: number; RIGHT: number; DOWN: number } }
+    GLib: {
+      get_user_state_dir: () => string
+      file_test: (file: string, flags: number) => boolean
+      FileTest: { IS_REGULAR: number }
+    }
+    Meta: {
+      WindowClientType: { WAYLAND: number; X11: number }
+      MotionDirection: { LEFT: number; RIGHT: number; DOWN: number }
+    }
     Gio: {
       SubprocessLauncher: new (options: { flags: number }) => {
         setenv: (name: string, value: string, overwrite: boolean) => void
@@ -57,7 +71,7 @@ Gtk.main()`
 export const enable = async (on: boolean): Promise<void> => {
   await toggle(uuid, on)
 }
-const findWindow = async (pid: number, backend: string): Promise<Window> => {
+const findWindow = async (pid: number, backend: Backend): Promise<Window> => {
   const find = (): Window | undefined =>
     global
       .get_window_actors()
@@ -65,17 +79,23 @@ const findWindow = async (pid: number, backend: string): Promise<Window> => {
       .filter((win) => win !== null)
       .find(
         (win) =>
-          win.get_pid() === pid && win.get_title() === "Window Memory test"
+          win.get_pid() === pid &&
+          win.get_title() === "Window Memory test" &&
+          Boolean(win.get_wm_class())
       )
   await until(() => find() !== undefined, `Missing ${backend} GTK window`)
   const win = find()
   if (win === undefined) {
     throw new Error("GTK window disappeared")
   }
+  const types = imports.gi.Meta.WindowClientType
+  expect(win.get_client_type()).toBe(
+    backend === "wayland" ? types.WAYLAND : types.X11
+  )
   return win
 }
 const sample = async (
-  backend: string,
+  backend: Backend,
   use: (win: Window) => Promise<void>
 ): Promise<void> => {
   const launcher = new imports.gi.Gio.SubprocessLauncher({ flags: 0 })
@@ -96,6 +116,9 @@ const frame = (win: Window): string => {
   const rect = win.get_frame_rect()
   const area = win.get_work_area_for_monitor(win.get_monitor())
   return JSON.stringify([
+    win.get_wm_class(),
+    win.get_wm_class_instance(),
+    global.display.get_monitor_name(win.get_monitor()),
     rect.x - area.x,
     rect.y - area.y,
     rect.width,
@@ -106,7 +129,7 @@ const frame = (win: Window): string => {
   ])
 }
 interface Placement {
-  readonly backend: string
+  readonly backend: Backend
   readonly target: number
   readonly tiled: boolean
   readonly mixed: boolean
@@ -151,25 +174,30 @@ const checkPlacement = (
   }
 }
 
-export const roundTrip = async (
-  backend: string,
+interface SavedWindow {
+  readonly backend: Backend
+  readonly before: string
+}
+
+export const remember = async (
+  backend: Backend,
   target: number,
   tiled: boolean,
   mixed: boolean
-): Promise<number> => {
+): Promise<SavedWindow> => {
   let before = ""
-  let client = -1
   const placement = { backend, target, tiled, mixed }
   await sample(backend, async (win) => {
     await pause(850)
     place(win, placement)
     await pause(500)
     checkPlacement(win, placement)
-    client = win.get_client_type()
     before = frame(win)
   })
-  await enable(false)
-  await enable(true)
+  return { backend, before }
+}
+
+const restore = async ({ backend, before }: SavedWindow): Promise<void> => {
   await sample(backend, async (win) => {
     await until(
       () => frame(win) === before,
@@ -177,5 +205,21 @@ export const roundTrip = async (
     )
     expect(frame(win)).toBe(before)
   })
-  return client
+}
+
+export const verifyReload = async (
+  ...windows: readonly SavedWindow[]
+): Promise<void> => {
+  const { GLib } = imports.gi
+  const state = GLib.get_user_state_dir()
+  expect(state).toBe("/tmp/session/home/.local/state")
+  expect(
+    GLib.file_test(`${state}/${uuid}/positions.json`, GLib.FileTest.IS_REGULAR)
+  ).toBe(true)
+  await enable(false)
+  await enable(true)
+  for (const saved of windows) {
+    // oxlint-disable-next-line no-await-in-loop -- Keep each GTK probe alone on the desktop.
+    await restore(saved)
+  }
 }

@@ -50,8 +50,11 @@ de test restent hors des ZIP.
 
 La tâche `test:native` exécute les tests TypeScript dans un bureau Cinnamon
 privé par fichier. Conserver Vite+ 1.12.0 pour les API internes de Vitest 5.1.2.
-La tâche `test:nested` conserve les scénarios Python pour comparaison.
-Les deux modes utilisent des écrans et des bus privés sous Bubblewrap.
+La tâche `test:nested` lance ces tests puis vérifie l’installateur Python
+dans un autre bureau privé. Ce scénario compare les fichiers installés
+au ZIP, recharge l’extension et vérifie que la désinstallation rétablit la
+liste des extensions actives et retire la traduction. Les écrans et les bus
+restent isolés sous Bubblewrap.
 
 Les contrôles avant push
 utilisent Arbitre hors ligne et vérifient les commits sortants, les contrats
@@ -61,7 +64,7 @@ natifs et les tests CJS. Voir les [prérequis](README.md#development).
 
 Chaque extension conserve son numéro dans son propre `package.json` et dans
 `resources/metadata.json`. Vérifier le ZIP avec `mise run release:prepare` et
-les deux modes avec `mise run test:native` et `mise run test:nested`.
+l’ensemble des tests graphiques avec `mise run test:nested`.
 Seul un tag de la forme
 `window-memory/vX.Y.Z` ou `locked-power/vX.Y.Z` prépare un brouillon GitHub
 pour l’extension concernée. La publication finale reste manuelle.

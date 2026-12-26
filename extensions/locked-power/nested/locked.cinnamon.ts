@@ -96,13 +96,19 @@ const seat = Clutter.get_default_backend().get_default_seat()
 const keyboard = seat.create_virtual_device(
   Clutter.InputDeviceType.KEYBOARD_DEVICE
 )
-const press = async (): Promise<void> => {
+const sendPower = (): void => {
   for (const state of [Clutter.KeyState.PRESSED, Clutter.KeyState.RELEASED]) {
     keyboard.notify_keyval(
       GLib.get_monotonic_time(),
       Clutter.KEY_PowerOff,
       state
     )
+  }
+}
+const press = async (twice = false): Promise<void> => {
+  sendPower()
+  if (twice) {
+    sendPower()
   }
   await pause(350)
 }
@@ -126,7 +132,7 @@ const checkLocked = async (
 ): Promise<void> => {
   checkModes()
   await press()
-  expect(JSON.stringify(calls)).toBe("[false]")
+  expect(calls).toEqual([false])
   await pause(1500)
   await toggle(uuid, false)
   expect(bindings()).toBe(baseline)
@@ -138,9 +144,8 @@ const checkPrompt = async (calls: readonly boolean[]): Promise<void> => {
   await toggle(uuid, true)
   main.actionMode = Cinnamon.ActionMode.UNLOCK_SCREEN
   checkModes()
-  await press()
-  await press()
-  expect(JSON.stringify(calls)).toBe("[false,false]")
+  await press(true)
+  expect(calls).toEqual([false, false])
   await pause(1500)
 }
 
@@ -150,7 +155,8 @@ const checkPolicy = async (
 ): Promise<void> => {
   expect(power.set_string("button-power", "shutdown")).toBe(true)
   await pause(150)
-  await press()
+  checkModes()
+  await press(true)
   expect(calls.length).toBe(2)
   expect(main.screensaverController.locked).toBe(true)
   await toggle(uuid, false)

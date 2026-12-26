@@ -106,10 +106,12 @@ usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "al
 run = '/usr/bin/python3 scripts/workspace.py test:mutation "$usage_extension"'
 
 [tasks."test:native"]
+description = "Run native Vitest scenarios inside isolated Cinnamon desktops"
 usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
 run = '/usr/bin/python3 scripts/workspace.py test:native "$usage_extension"'
 
 [tasks."test:nested"]
+description = "Run native Cinnamon scenarios and verify the managed installer"
 usage = 'arg "[extension]" default="all" help="Cinnamon extension" { choices "all" "window-memory" "locked-power" }'
 run = '/usr/bin/python3 scripts/workspace.py test:nested "$usage_extension"'
 

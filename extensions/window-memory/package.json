@@ -12,7 +12,7 @@
     "typecheck:tsc": "tsc -p src --noEmit",
     "test:mutation": "stryker run",
     "test:native": "vp test run --config nested/native.config.ts",
-    "test:nested": "vp test run --config ../../packages/cinnamon-tooling/nested.config.ts"
+    "test:nested": "pnpm run test:native && vp test run --config ../../packages/cinnamon-tooling/nested.config.ts"
   },
   "cinnamon": {
     "uuid": "window-memory@j3m5"
