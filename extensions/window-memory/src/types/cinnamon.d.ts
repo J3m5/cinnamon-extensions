@@ -1,3 +1,5 @@
+import type schema from "../../resources/settings-schema.json"
+
 // Narrow adapter for Cinnamon 6.8 and the Meta-0 typelib shipped by Muffin.
 interface Frame {
   readonly x: number
@@ -17,6 +19,7 @@ export interface ClientWindow {
   readonly get_monitor: () => number
   readonly get_work_area_for_monitor: (index: number) => Frame
   readonly get_window_type: () => number
+  // Muffin returns null for a top-level window even though the GIR type omits it.
   readonly get_transient_for: () => ClientWindow | null
   readonly get_maximized: () => number
   readonly is_fullscreen: () => boolean
@@ -61,8 +64,17 @@ interface Desktop {
     readonly disconnect: (id: number) => void
   }
 }
+export interface MonitorManager {
+  readonly get_monitor_for_connector: (connector: string) => number
+  readonly connect: (signal: "monitors-changed", callback: () => void) => number
+  readonly disconnect: (id: number) => void
+}
+
+type Schema = typeof schema
 interface Preferences {
-  readonly getValue: (key: string) => unknown
+  readonly getValue: <Key extends keyof Schema>(
+    key: Key
+  ) => Schema[Key]["default"]
   readonly finalize: () => void
 }
 export interface Platform {

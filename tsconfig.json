@@ -21,6 +21,7 @@
     /* Modules */
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "paths": { "#cinnamon-native": ["./packages/cinnamon-types/native.d.ts"] },
     "noUncheckedSideEffectImports": true,
     "types": ["node"],
     /* Language and Environment */

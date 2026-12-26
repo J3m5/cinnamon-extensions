@@ -1,9 +1,10 @@
 """Build and manage the local Cinnamon extension without changing other applets."""
 
 import hashlib
+import io
 import json
-import re
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ if not re.fullmatch(r"[a-z0-9-]+@[a-z0-9-]+", UUID):
     raise SystemExit("Invalid extension UUID")
 MARKER = ".managed-by-" + PROJECT["name"]
 ASSETS = ["metadata.json"]
-if (RES / "settings-schema.json").is_file():
+if PROJECT["cinnamon"].get("settings"):
     ASSETS.append("settings-schema.json")
 DIST = ROOT / "dist"
 OUT = DIST / UUID
@@ -30,17 +31,46 @@ TRANSLATION = Path.home() / ".local/share" / MO
 ARCHIVE = DIST / (UUID + ".zip")
 
 
-def assemble():
-    metadata = json.loads((RES / "metadata.json").read_text())
+def build_files():
+    files = {name: (RES / name).read_bytes() for name in ASSETS}
+    metadata = json.loads(files["metadata.json"])
     if metadata["uuid"] != UUID or metadata["version"] != PROJECT["version"]:
         raise SystemExit("Package metadata mismatch")
-    OUT.mkdir(exist_ok=True)
-    for name in ASSETS:
-        shutil.copyfile(RES / name, OUT / name)
-    code = (DIST / "bundle/extension.iife.js").read_text()
-    (OUT / "extension.js").write_text(code + "\n" + (RES / "loader.js.in").read_text())
-    (OUT / MO).parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["msgfmt", RES / "fr.po", "-o", OUT / MO], check=True)
+    files["extension.js"] = (DIST / "bundle/extension.js").read_bytes()
+    files[str(MO)] = subprocess.check_output(["msgfmt", RES / "fr.po", "-o", "-"])
+    for name, data in files.items():
+        if not data.strip():
+            raise SystemExit(f"Empty installation file: {name}")
+    return files
+
+
+def assemble():
+    for name, data in build_files().items():
+        target = OUT / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+
+def verified_zip():
+    # Compare against fresh build inputs, including the translation, before
+    # exporting the exact bytes that passed validation.
+    data = ARCHIVE.read_bytes()
+    expected = {f"{UUID}/{name}": content for name, content in build_files().items()}
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as bundle:
+            if sorted(bundle.namelist()) != sorted(expected):
+                raise SystemExit("Missing, additional or duplicate installation files")
+            for item in bundle.infolist():
+                content = expected[item.filename]
+                if (
+                    item.external_attr >> 16 != 0o100644
+                    or item.file_size != len(content)
+                    or bundle.read(item) != content
+                ):
+                    raise SystemExit(f"Unexpected installation file: {item.filename}")
+    except zipfile.BadZipFile as error:
+        raise SystemExit(f"Invalid installation ZIP: {error}") from error
+    return data
 
 
 def package():
@@ -50,9 +80,7 @@ def package():
             entry = zipfile.ZipInfo(str(Path(UUID) / name))
             entry.external_attr = 0o100644 << 16
             bundle.writestr(entry, (OUT / name).read_bytes(), zipfile.ZIP_DEFLATED)
-    with zipfile.ZipFile(ARCHIVE) as bundle:
-        if bundle.testzip() is not None:
-            raise SystemExit("Invalid archive")
+    verified_zip()
     print(ARCHIVE)
 
 
@@ -64,19 +92,12 @@ def release(tag):
         or tag != f"v{version}"
     ):
         raise SystemExit(f"Expected stable tag v{version}")
-    with zipfile.ZipFile(ARCHIVE) as bundle:
-        metadata = json.loads(bundle.read(f"{UUID}/metadata.json"))
-        if (
-            metadata["uuid"] != UUID
-            or metadata["version"] != version
-            or bundle.testzip()
-        ):
-            raise SystemExit("Release ZIP does not match package metadata")
+    data = verified_zip()
     output = DIST / "release" / tag
     output.mkdir(parents=True, exist_ok=True)
     asset = output / f"{project['name']}-{tag}.zip"
-    shutil.copyfile(ARCHIVE, asset)
-    digest = hashlib.sha256(asset.read_bytes()).hexdigest()
+    asset.write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
     (output / "SHA256SUMS").write_text(f"{digest}  {asset.name}\n")
     print(asset)
 

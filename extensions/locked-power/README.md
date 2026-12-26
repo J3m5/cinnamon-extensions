@@ -13,14 +13,15 @@ for extension-specific tasks. File paths below are relative to this directory.
 
 ## Install from a GitHub release
 
-Download the versioned `cinnamon-locked-power-vX.Y.Z.zip` and `SHA256SUMS`
-from the same release. Run `sha256sum -c SHA256SUMS` in the download directory.
+On [GitHub Releases](https://github.com/J3m5/cinnamon-extensions/releases), choose
+`locked-power/vX.Y.Z`. Download `cinnamon-locked-power-vX.Y.Z.zip` and `SHA256SUMS`
+into a separate directory for this extension. Run `sha256sum -c SHA256SUMS` there.
+Disable and back up any previous copy before replacing it. Keep source-managed
+installations separate from manual installations.
 After a successful check, extract the ZIP into `~/.local/share/cinnamon/extensions/`.
 Confirm that `locked-power-suspend@local/metadata.json` is directly inside that directory.
 For French, copy the extension's `locale/fr/LC_MESSAGES/locked-power-suspend@local.mo`
 to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions panel.
-Disable and back up any previous copy before replacing it. Keep source-managed
-installations separate from manual installations.
 
 Run `mise run release:prepare locked-power` to build the ZIP and checksum under
 `dist/release/vX.Y.Z/`. Run `mise run test:nested locked-power` on Mint before tagging.
@@ -43,6 +44,10 @@ mise run quality:project
 mise run ci:local
 mise run test:nested locked-power
 ```
+
+On Mint, `mise run types:gir locked-power` checks the loader against the
+generated types with tsrs and tsc. The CJS integration test simulates missing
+connections, rejected requests and unexpected replies to Suspend.
 
 The nested scenario uses a virtual keyboard and a fake login manager on a private bus.
 It installs the ZIP, disables and re-enables it while locked, then checks cleanup.

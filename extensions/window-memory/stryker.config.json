@@ -3,7 +3,7 @@
   "mutate": ["src/core/*.ts"],
   "testRunner": "command",
   "commandRunner": {
-    "command": "vp test run tests/state.test.ts tests/position.test.ts tests/geometry.property.test.ts"
+    "command": "vp test run tests/display.test.ts tests/state.test.ts tests/position.test.ts tests/geometry.property.test.ts"
   },
   "coverageAnalysis": "off",
   "concurrency": 2,

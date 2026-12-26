@@ -1,7 +1,7 @@
 // Exercise the packaged TypeScript engine with deterministic Muffin signals.
 const { GLib } = imports.gi
 const code = new TextDecoder().decode(
-  GLib.file_get_contents("dist/bundle/extension.iife.js")[1]
+  GLib.file_get_contents("dist/window-memory@j3m5/extension.js")[1]
 )
 const engine = new Function(code + "\nreturn WindowMemory")()
 function verify(ok, reason) {

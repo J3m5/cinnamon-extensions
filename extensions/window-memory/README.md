@@ -11,14 +11,15 @@ for extension-specific tasks. File paths below are relative to this directory.
 
 ## Install from a GitHub release
 
-Download the versioned `window-memory-vX.Y.Z.zip` and `SHA256SUMS`
-from the same release. Run `sha256sum -c SHA256SUMS` in the download directory.
+On [GitHub Releases](https://github.com/J3m5/cinnamon-extensions/releases), choose
+`window-memory/vX.Y.Z`. Download `window-memory-vX.Y.Z.zip` and `SHA256SUMS`
+into a separate directory for this extension. Run `sha256sum -c SHA256SUMS` there.
+Disable and back up any previous copy before replacing it. Keep source-managed
+installations separate from manual installations.
 After a successful check, extract the ZIP into `~/.local/share/cinnamon/extensions/`.
 Confirm that `window-memory@j3m5/metadata.json` is directly inside that directory.
 For French, copy the extension's `locale/fr/LC_MESSAGES/window-memory@j3m5.mo`
 to `~/.local/share/locale/fr/LC_MESSAGES/`. Enable it in Cinnamon's Extensions panel.
-Disable and back up any previous copy before replacing it. Keep source-managed
-installations separate from manual installations.
 
 Run `mise run release:prepare window-memory` to build the ZIP and checksum under
 `dist/release/vX.Y.Z/`. Run `mise run test:nested window-memory` on Mint before tagging.
@@ -99,7 +100,7 @@ Run the following tasks with `mise run <task>`.
 | `extension:status`, `extension:logs` | Inspect loading and logs |
 | `extension:disable`, `extension:uninstall` | Disable or remove files while keeping positions |
 | `deps:check`, `deps:update` | Check or update project tools, npm packages and Actions |
-| `types:gir` | Generate experimental Muffin declarations and compare with tsrs |
+| `types:gir` | Check the loader and Muffin API probe with tsrs and tsc |
 | `test:mutation` | Run Stryker on the geometry and history modules |
 
 ### Desktop tests
@@ -167,7 +168,9 @@ Findings fail the corresponding check. The workflow never writes updates.
 pnpm manages Stryker and ts-for-gir. Both tasks are outside the pre-push hook.
 The GIR task downloads and extracts matching APT development packages without
 installing them. Generated files under `dist/gir/` supplement local types.
-Mutation results in `dist/mutation.json` cover only the two core modules.
+The DisplayConfig decoder validates connector data before using it to distinguish
+monitors with identical names. Mirrored outputs keep the original label.
+Mutation results in `dist/mutation.json` cover the modules in `src/core/`.
 
 Scripts using PyGObject run with `/usr/bin/python3` and Mint's `python3-gi`.
 The GIR script uses the standard library and runs with the active Python.

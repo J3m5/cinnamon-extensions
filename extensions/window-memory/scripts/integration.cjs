@@ -148,8 +148,70 @@ try {
     callbacks.size === 0 && timers.size === 0 && finalized === 2,
     "Cleanup failed"
   )
+  // Duplicate names force a DisplayConfig request. Never contact the real bus.
+  const calls = []
+  const errors = []
+  const resolved = []
+  desktop.display.get_monitor_name = () => "Panel"
+  desktop.logError = (error) => errors.push(error)
+  mock.gi.Meta.MonitorManager = {
+    get: () => ({
+      ...signals,
+      get_monitor_for_connector(connector) {
+        resolved.push(connector)
+        return connector === "HDMI-1" ? 1 : 0
+      },
+    }),
+  }
+  mock.gi.Gio = {
+    File: Gio.File,
+    FileCreateFlags: Gio.FileCreateFlags,
+    Cancellable: Gio.Cancellable,
+    DBusCallFlags: Gio.DBusCallFlags,
+    DBus: {
+      session: {
+        call(...args) {
+          assert(args[3] === "GetCurrentState", "Unexpected method")
+          calls.push(args.at(-1))
+        },
+      },
+    },
+  }
+  const reply = (state) => ({
+    call_finish: () => ({ deepUnpack: () => state }),
+  })
+  const monitor = (connector) => [
+    0,
+    0,
+    1,
+    0,
+    true,
+    [[connector, "V", "P", "S"]],
+    {},
+  ]
+  const valid = reply([1, [], [monitor("HDMI-1")], {}])
+  api.enable()
+  const refresh = callbacks.get("monitors-changed")
+  refresh()
+  calls.shift()(valid, {})
+  assert(!resolved.length, "Cancelled reply applied")
+  calls.shift()(null, {})
+  assert(errors.length === 1, "Missing connection not reported")
+  refresh()
+  calls.shift()(reply([2, [], [monitor("HDMI-1"), monitor(42)], {}]), {})
+  assert(errors.length === 2 && !resolved.length, "Invalid connector accepted")
+  refresh()
+  calls.shift()(valid, {})
+  assert(resolved.join() === "HDMI-1", "Valid connector was lost")
+  refresh()
+  api.disable()
+  calls.shift()(valid, {})
+  assert(
+    resolved.length === 1 && callbacks.size === 0,
+    "Reply after disable applied"
+  )
   print(
-    "CJS integration OK: signals, disk persistence, restore, cancellation, disable"
+    "CJS integration OK: persistence, restore, DisplayConfig replies and cancellation"
   )
 } finally {
   GLib.unlink(`${temp}/${uuid}/positions.v1.json`)

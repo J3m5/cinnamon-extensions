@@ -45,6 +45,8 @@ jobs:
       - name: Check, test and build
         id: check
         run: pnpm run check
+      - name: Check compatibility with TypeScript
+        run: pnpm run typecheck:tsc
       - name: Package both extensions
         id: package
         run: /usr/bin/python3 scripts/workspace.py ci:package
@@ -96,12 +98,16 @@ jobs:
           esac
           sha256sum --check --strict SHA256SUMS
           test "$(sha256sum "$asset")" = "$(cat SHA256SUMS)"
+          if [[ -f notes.md ]]; then
+            test -s notes.md
+            notes=(--notes-file notes.md)
+          else
+            notes=(--generate-notes --notes "Download $asset and SHA256SUMS. Verify with sha256sum -c SHA256SUMS, then follow the installation instructions in the README.")
+          fi
           if [[ "$CINNAMON_LOCAL" == 1 ]]; then
             echo "Verified release files offline. Skipping GitHub draft."
             exit 0
           fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/${GITHUB_REF_NAME/\//%2F}" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$GITHUB_REF_NAME" "$asset" SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes \
-            --title "$GITHUB_REF_NAME" \
-            --notes "Download $asset and SHA256SUMS. Verify with sha256sum -c SHA256SUMS, then follow the installation instructions in the README."
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME" "${notes[@]}"

@@ -2,7 +2,7 @@ import { cinnamon } from "vite-plugin-cinnamon"
 import { defineConfig } from "vite-plus"
 
 export const extensionConfig = (
-  globalName: string
+  globalName: "LockedPower" | "WindowMemory"
 ): ReturnType<typeof defineConfig> =>
   defineConfig({
     test: {
@@ -15,5 +15,16 @@ export const extensionConfig = (
         thresholds: { lines: 90, functions: 90, statements: 90, branches: 80 },
       },
     },
-    plugins: [cinnamon({ entry: "src/extension.ts", globalName })],
+    plugins: [cinnamon({ entry: "src/loader.ts", globalName })],
+    // Cinnamon looks up these functions at script scope, outside the IIFE.
+    build: {
+      rolldownOptions: {
+        output: {
+          entryFileNames: "extension.js",
+          footer: `function init(metadata) { return ${globalName}.init(metadata); }
+function enable() { return ${globalName}.enable(); }
+function disable() { return ${globalName}.disable(); }`,
+        },
+      },
+    },
   })

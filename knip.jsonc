@@ -7,7 +7,7 @@
     },
     "extensions/*": {
       "entry": [
-        "src/extension.ts",
+        "src/loader.ts",
         "nested/*.ts",
         "tests/*.test.ts",
         "scripts/*.cjs",

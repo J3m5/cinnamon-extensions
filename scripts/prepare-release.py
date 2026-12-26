@@ -24,3 +24,6 @@ output = root / "dist/installation"
 output.mkdir(parents=True, exist_ok=False)
 for asset in (f"{package['name']}-{tag}.zip", "SHA256SUMS"):
     shutil.copyfile(project / "dist/release" / tag / asset, output / asset)
+notes = project / "releases" / f"{tag}.md"
+if notes.is_file():
+    shutil.copyfile(notes, output / "notes.md")

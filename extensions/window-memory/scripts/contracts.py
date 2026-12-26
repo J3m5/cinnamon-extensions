@@ -118,10 +118,8 @@ for kind, spec in (("methods", methods), ("signals", signals)):
 adapter = Path("src/types/cinnamon.d.ts").read_text()
 names = set(re.findall(r"readonly ([a-z]+_[a-z_]+): \(", adapter))
 checked = {name for spec in methods.values() for name in spec}
-# MonitorManager is accessed by the Cinnamon loader, outside the TS adapter.
-adapter_methods = checked - set(methods[Meta.MonitorManager])
-if names != adapter_methods:
-    issues.append(f"Adapter/API method list mismatch: {names ^ adapter_methods}")
+if names != checked:
+    issues.append(f"Adapter/API method list mismatch: {names ^ checked}")
 if issues:
     raise SystemExit("\n".join(issues))
 print(

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "bundle": "pnpm -r run bundle",
-    "check": "vp check && pnpm run typecheck && pnpm run coverage && pnpm run knip && pnpm run bundle",
+    "check": "vp check && pnpm run typecheck && pnpm run coverage && pnpm run knip && pnpm run bundle && pnpm run test:release",
     "format": "vp fmt",
     "format:ci": "vp fmt --check",
     "lint": "vp lint",
@@ -13,6 +13,7 @@
     "fix": "vp check --fix",
     "taze": "taze latest --include-locked --no-github-actions --exclude pnpm --force --fail-on-error --fail-on-outdated",
     "test": "vp test run tests/lint.test.ts && pnpm -r run test",
+    "test:release": "/usr/bin/python3 -B -m unittest discover -s tests",
     "coverage": "vp test run tests/lint.test.ts && pnpm -r run coverage",
     "typecheck": "tsrs --noEmit && pnpm -r run typecheck",
     "typecheck:tsc": "tsc --noEmit && pnpm -r run typecheck:tsc",

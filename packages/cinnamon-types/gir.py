@@ -1,24 +1,22 @@
-"""Extract Mint GIR archives and compare generated types with the local adapter."""
+"""Generate matching Mint declarations once and check the selected CJS loaders."""
 
 import json
 import os
 import shutil
 import subprocess as sp
+import sys
 import sysconfig
 import tempfile
 from pathlib import Path
 
-root = Path.cwd()
-output = root / "dist"
-output.mkdir(exist_ok=True)
+HERE = Path(__file__).resolve().parent
+BIN = HERE.parents[1] / "node_modules/.bin"
 
 
-def run(*command):
-    sp.run(command, check=True)
+def generate(work):
+    def run(*command):
+        sp.run(command, cwd=work, check=True)
 
-
-def generate():
-    cli = root.parents[1] / "node_modules/.bin/ts-for-gir"
     version = sp.check_output(
         ["dpkg-query", "-W", "-f=${Version}", "gir1.2-meta-muffin-0.0"], text=True
     ).strip()
@@ -37,11 +35,11 @@ def generate():
         "gir1.2-freedesktop-dev",
         "libharfbuzz-dev",
     )
-    for package in Path.cwd().glob("*.deb"):
+    for package in work.glob("*.deb"):
         run("dpkg-deb", "-x", package, "extracted")
     lib = Path("extracted/usr/lib") / sysconfig.get_config_var("MULTIARCH")
     run(
-        cli,
+        BIN / "ts-for-gir",
         "generate",
         "Meta-0",
         "-g",
@@ -51,32 +49,46 @@ def generate():
         "-o",
         "generated",
     )
-    shutil.copyfile(root / "src/types/cinnamon.d.ts", "adapter.d.ts")
-    shutil.copyfile(root / "scripts/gir-check.ts.in", "probe.ts")
-    Path("tsconfig.json").write_text(
+    return version
+
+
+def check(work, project):
+    # Compile the actual loader and its imports. Only the type-only namespace
+    # binding changes, so no generated declarations enter the ordinary build.
+    config = work / "tsconfig.json"
+    shutil.copyfile(project / "scripts/gir-check.ts.in", work / "probe.ts")
+    config.write_text(
         json.dumps(
             {
+                "extends": str(project / "src/tsconfig.json"),
                 "compilerOptions": {
-                    "strict": True,
-                    "noEmit": True,
-                    "skipLibCheck": True,
-                    "types": [],
-                    "module": "NodeNext",
-                    "target": "ES2022",
+                    "rootDir": os.path.commonpath([work, project]),
+                    "paths": {
+                        "#cinnamon-native": ["./native.d.ts"],
+                        "#adapter": [str(project / "src/types/cinnamon.d.ts")],
+                    },
                 },
-                "files": ["probe.ts", "generated/meta-0.d.ts"],
+                "include": [],
+                "files": ["probe.ts", "generated/meta-0.d.ts", str(project / "src/loader.ts")],
             }
         )
     )
-    run(root.parents[1] / "node_modules/.bin/tsrs", "-p", "tsconfig.json")
-    shutil.copytree("generated", output / "gir", dirs_exist_ok=True)
-    print("Muffin", version, "adapter matches generated method signatures")
+    for compiler in ("tsrs", "tsc"):
+        sp.run([BIN / compiler, "-p", config], cwd=work, check=True)
+        print(project.name, compiler, "GIR check passed", flush=True)
+
+
+def main(projects):
+    with tempfile.TemporaryDirectory(prefix="cinnamon-gir-") as directory:
+        work = Path(directory)
+        version = generate(work)
+        shutil.copyfile(HERE / "native.gir.d.ts.in", work / "native.d.ts")
+        for project in projects:
+            check(work, project)
+        for project in projects:
+            shutil.copytree(work / "generated", project / "dist/gir", dirs_exist_ok=True)
+        print("Muffin", version, "verified", len(projects), "extension(s)")
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="cinnamon-gir-") as directory:
-        os.chdir(directory)
-        try:
-            generate()
-        finally:
-            os.chdir(root)
+    main([Path(arg).resolve() for arg in sys.argv[1:]] or [Path.cwd()])

@@ -42,7 +42,7 @@ export const start = (platform: Platform): (() => void) => {
       ? identity(
           win.get_wm_class() ?? win.get_gtk_application_id() ?? "",
           win.get_wm_class_instance() ?? "",
-          String(settings.getValue("exclude"))
+          settings.getValue("exclude")
         )
       : ""
   const resume = (win: ClientWindow): boolean => {
@@ -53,7 +53,8 @@ export const start = (platform: Platform): (() => void) => {
     ).toLowerCase()
     return (
       name !== "" &&
-      String(settings.getValue("resume-apps"))
+      settings
+        .getValue("resume-apps")
         .toLowerCase()
         .split(",")
         .some((value) => value.trim() === name)
@@ -145,11 +146,7 @@ export const start = (platform: Platform): (() => void) => {
     }
     const siblings = others(win).filter((w) => keyOf(w) === current.key)
     const multi = resume(win)
-    if (
-      !multi &&
-      siblings.length > 0 &&
-      settings.getValue("skip-duplicates") === true
-    ) {
+    if (!multi && siblings.length > 0 && settings.getValue("skip-duplicates")) {
       return
     }
     const existing = rows.filter((r) => r.key === current.key)
@@ -243,7 +240,7 @@ export const start = (platform: Platform): (() => void) => {
     const multi = resume(win)
     const duplicate =
       peers.some((w) => keyOf(w) === current.key) &&
-      (multi || settings.getValue("skip-duplicates") === true)
+      (multi || settings.getValue("skip-duplicates"))
     const options = rows.filter((r) => r.key === current.key)
     const recent = options.filter(
       (r) => (released.get(r) ?? 0) > platform.now()
@@ -261,10 +258,9 @@ export const start = (platform: Platform): (() => void) => {
       return
     }
     const original = win.get_monitor()
-    const target =
-      settings.getValue("monitor") === true
-        ? findMonitor(names(), saved.monitor, -1)
-        : original
+    const target = settings.getValue("monitor")
+      ? findMonitor(names(), saved.monitor, -1)
+      : original
     const index = target < 0 ? original : target
     if (target < 0 && (duplicate || saved.tile !== undefined)) {
       platform.debug("monitor unavailable")

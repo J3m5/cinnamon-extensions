@@ -13,14 +13,15 @@ propres à cette extension. Les chemins des fichiers ci-dessous sont relatifs à
 
 ## Installation depuis une release GitHub
 
-Télécharger `window-memory-vX.Y.Z.zip` et `SHA256SUMS` de la même version.
-Vérifier avec `sha256sum -c SHA256SUMS` dans le dossier de téléchargement.
+Sur [GitHub Releases](https://github.com/J3m5/cinnamon-extensions/releases), choisir
+`window-memory/vX.Y.Z`. Télécharger `window-memory-vX.Y.Z.zip` et `SHA256SUMS`
+dans un dossier réservé à cette extension. Y exécuter `sha256sum -c SHA256SUMS`.
+Désactiver et sauvegarder une ancienne installation avant remplacement.
+Ne pas mélanger installation manuelle et installation depuis les sources.
 Après vérification, extraire le ZIP dans `~/.local/share/cinnamon/extensions/`.
 Ce dossier doit contenir `window-memory@j3m5/metadata.json`.
 Pour le français, copier `locale/fr/LC_MESSAGES/window-memory@j3m5.mo` de l’extension
 dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamon.
-Désactiver et sauvegarder une ancienne installation avant remplacement.
-Ne pas mélanger installation manuelle et installation depuis les sources.
 
 La tâche `mise run release:prepare window-memory` produit le ZIP et sa somme SHA-256 sous
 `dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested window-memory` sur Mint.
@@ -128,7 +129,7 @@ par les outils locaux et ajouter les tests CJS et les contrats Cinnamon. Lancer
 | `test:properties` | 4 000 cas fast-check reproductibles sur la géométrie |
 | `test:contracts` | Méthodes, signaux et modes de mosaïque des typelibs Meta-0 et Cinnamon-0.1 |
 | `test:nested` | Session Cinnamon Wayland privée, sous Xvfb et D-Bus |
-| `types:gir` | Génération expérimentale des types de Muffin et comparaison par tsrs |
+| `types:gir` | Vérification du code et des signatures de Muffin avec tsrs et tsc |
 | `test:mutation` | Analyse Stryker du moteur de géométrie et de l’historique |
 
 La CI locale inclut les propriétés et les contrats. Les propriétés utilisent une graine fixe.
@@ -181,7 +182,7 @@ APT après installation des outils.
   interfaces CJS, notamment pour les valeurs nulles et les API JavaScript de Cinnamon.
 - `test:mutation` exécute les tests de position et d’historique sur une copie de travail.
   Consulter `dist/mutation.json` pour identifier les mutations survivantes. Le score concerne
-  uniquement les deux fichiers de `src/core/`.
+  les modules de `src/core/`, dont le décodage des sorties DisplayConfig.
 
 ### Python et Cinnamon
 

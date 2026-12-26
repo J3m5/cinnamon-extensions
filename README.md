@@ -10,9 +10,11 @@ Two independently versioned extensions for Cinnamon 6.8 on Linux Mint.
 
 ## Install
 
-Choose an extension above for instructions and limitations. Once published, each
+Choose an extension above for instructions and limitations. Each
 [release](https://github.com/J3m5/cinnamon-extensions/releases) includes its own installation ZIP
-and `SHA256SUMS`. The GitHub source archives contain the whole workspace. Existing installations
+and `SHA256SUMS`. Download each pair into a separate directory to avoid overwriting
+the other extension’s checksum. GitHub source archives contain the whole workspace.
+Existing installations
 keep their UUID, settings, translations and history.
 
 To build from source on Mint, install mise, system Python with PyGObject, CJS
@@ -42,6 +44,13 @@ The Cinnamon compiler settings and GIR verification tool live in
 pnpm installs [both v0.3.0 packages][release]
 from GitHub Releases without a token and checks their integrity against the
 lockfile. `vp build` uses `vite-plugin-cinnamon` to compile each extension.
+
+Each `src/loader.ts` imports the extension engine. The shared Vite config
+uses Rolldown to expose `init`, `enable` and `disable` at script scope.
+Python copies the finished `dist/bundle/extension.js` into the package.
+Window Memory derives its setting keys and return types from
+`resources/settings-schema.json`. CI checks the sources with tsrs and tsc.
+
 The native `vitest-cinnamon` pool runs trusted TypeScript suites in a separate
 Cinnamon desktop per file. Keep Vite+ 1.12.0 pinned for its Vitest 5.1.2 APIs.
 Run `test:nested` before tagging. It runs the native tests, then checks the
@@ -71,9 +80,25 @@ the actual outgoing commits, including native API contracts and CJS tests.
 GitHub runs the portable checks and builds both packages on every pull request
 and push to main.
 
+## Optional native type check on Mint
+
+Run `mise run types:gir` for both extensions or append `window-memory` or
+`locked-power`. The task downloads development packages through APT into a
+temporary directory without installing them. It requires a libmuffin-dev
+version matching the installed typelib. One ts-for-gir run supplies both
+loaders. Each selected extension gets a copy of the declarations in `dist/gir/`.
+
+The check remaps the type-only import `#cinnamon-native` for tsrs and tsc.
+It checks each loader and API probe against Meta, Gio, GLib and the desktop
+enums where applicable. Normal builds use local declarations and need no GIR
+files. Keep the local Cinnamon UI and window contracts, including the nullable
+parent window. The generated GJS signature omits that case.
+
 ## Independent releases
 
 1. Match the extension's version in its `package.json` and `resources/metadata.json`.
+   Add bilingual draft notes in the extension’s `releases/vX.Y.Z.md`. Without
+   this file GitHub generates the notes.
 2. Run `mise run release:prepare window-memory` and `mise run test:nested window-memory`.
 3. Check `extensions/window-memory/dist/release/vX.Y.Z/`. Tag the tested commit
    with `window-memory/vX.Y.Z` or `locked-power/vX.Y.Z` for the corresponding extension.

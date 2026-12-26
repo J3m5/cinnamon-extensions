@@ -136,7 +136,23 @@ const config: ReturnType<typeof defineConfig> = defineConfig({
         rules: { "typescript/promise-function-async": "off" },
       },
       {
-        files: ["**/src/extension.ts"],
+        files: ["**/src/types/*.d.ts"],
+        // Declarations reference shared Gio types and the extension's settings JSON.
+        rules: { "import/no-relative-parent-imports": "off" },
+      },
+      {
+        files: ["**/src/loader.ts"],
+        // Gio calls require explicit nulls, callbacks and bit masks.
+        // Cinnamon supports optional chaining for optional shell services and cleanup.
+        rules: {
+          "unicorn/no-null": "off",
+          "eslint/no-bitwise": "off",
+          "promise/prefer-await-to-callbacks": "off",
+          "oxc/no-optional-chaining": "off",
+        },
+      },
+      {
+        files: ["**/src/extension.ts", "**/src/loader.ts"],
         // Keep signal registration and cleanup in one lifecycle scope.
         rules: { "eslint/max-statements": ["error", 28] },
       },

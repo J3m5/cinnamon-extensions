@@ -73,8 +73,6 @@ def task(project, action):
         run(sys.executable, "scripts/live.py")
     elif action == "dev":
         run(sys.executable, TOOLS / "watch.py")
-    elif action == "types:gir":
-        run(sys.executable, ROOT / "packages/cinnamon-types/gir.py")
     elif action == "logs":
         uuid = json.loads((project / "package.json").read_text())["cinnamon"]["uuid"]
         run("journalctl", "--user", "-b", "--no-pager", "-n", "40", "--grep", uuid)
@@ -102,6 +100,12 @@ def main(action, name="all"):
         targets = [PROJECTS[name]]
     else:
         raise SystemExit("Select an extension: " + ", ".join(PROJECTS))
+    if action == "types:gir":
+        subprocess.run(
+            [sys.executable, ROOT / "packages/cinnamon-types/gir.py", *targets],
+            check=True,
+        )
+        return
     for project in targets:
         task(project, action)
 

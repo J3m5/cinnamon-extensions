@@ -1,0 +1,14 @@
+import type CDesktopEnums from "gi://CDesktopEnums?version=3.0"
+import type GLib from "gi://GLib?version=2.0"
+import type Gio from "gi://Gio?version=2.0"
+import type Meta from "gi://Meta?version=0"
+
+interface Generated {
+  readonly Meta: typeof Meta
+  readonly GLib: typeof GLib
+  readonly Gio: typeof Gio
+  readonly CDesktopEnums: typeof CDesktopEnums
+}
+
+// Retain Cinnamon's JavaScript bindings but check Gio.DBus itself against GIR.
+export type Native<Local> = Omit<Local, keyof Generated> & Pick<Generated, keyof Generated & keyof Local>

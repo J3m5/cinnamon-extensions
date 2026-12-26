@@ -15,14 +15,15 @@ propres à cette extension. Les chemins des fichiers ci-dessous sont relatifs à
 
 ## Installation depuis une release GitHub
 
-Télécharger `cinnamon-locked-power-vX.Y.Z.zip` et `SHA256SUMS` de la même version.
-Vérifier avec `sha256sum -c SHA256SUMS` dans le dossier de téléchargement.
+Sur [GitHub Releases](https://github.com/J3m5/cinnamon-extensions/releases), choisir
+`locked-power/vX.Y.Z`. Télécharger `cinnamon-locked-power-vX.Y.Z.zip` et `SHA256SUMS`
+dans un dossier réservé à cette extension. Y exécuter `sha256sum -c SHA256SUMS`.
+Désactiver et sauvegarder une ancienne installation avant remplacement.
+Ne pas mélanger installation manuelle et installation depuis les sources.
 Après vérification, extraire le ZIP dans `~/.local/share/cinnamon/extensions/`.
 Ce dossier doit contenir `locked-power-suspend@local/metadata.json`.
 Pour le français, copier `locale/fr/LC_MESSAGES/locked-power-suspend@local.mo` de l’extension
 dans `~/.local/share/locale/fr/LC_MESSAGES/`. Activer l’extension dans Cinnamon.
-Désactiver et sauvegarder une ancienne installation avant remplacement.
-Ne pas mélanger installation manuelle et installation depuis les sources.
 
 La tâche `mise run release:prepare locked-power` produit le ZIP et sa somme SHA-256 sous
 `dist/release/vX.Y.Z/`. Avant de créer le tag, lancer `mise run test:nested locked-power` sur Mint.
@@ -41,7 +42,7 @@ de Window Memory. Le [plan de mutualisation](docs/preset.fr.md) détaille les ch
 | `dev`, `build` | Compilation automatique ou ponctuelle sans rechargement du bureau |
 | `quality:edit`, `quality:staged`, `quality:project` | Fichiers modifiés, index ou projet complet |
 | `test:unit`, `test:properties`, `coverage` | Vitest, fast-check et couverture du cœur |
-| `test:mutation`, `types:gir` | Stryker et comparaison des signatures Muffin avec ts-for-gir |
+| `test:mutation`, `types:gir` | Stryker et contrôle du code avec les types GIR par tsrs et tsc |
 | `test:contracts`, `test:integration` | Typelibs système et cycle de vie sous CJS |
 | `package` | Archive ZIP avec métadonnées et traduction française |
 | `test:nested` | Paquet compilé dans Cinnamon jetable avec clavier virtuel |
