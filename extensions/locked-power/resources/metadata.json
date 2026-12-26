@@ -1,5 +1,6 @@
 {
   "uuid": "locked-power-suspend@local",
+  "url": "https://github.com/J3m5/cinnamon-extensions/tree/main/extensions/locked-power",
   "name": "Suspend with the power button",
   "description": "Allow the power button to suspend a locked Cinnamon Wayland session.",
   "version": "1.0.0",

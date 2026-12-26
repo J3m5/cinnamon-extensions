@@ -1,6 +1,6 @@
 {
   "uuid": "window-memory@j3m5",
-  "url": "https://github.com/J3m5/window-memory",
+  "url": "https://github.com/J3m5/cinnamon-extensions/tree/main/extensions/window-memory",
   "name": "Window Memory",
   "description": "Restore window positions and native tiles",
   "version": "0.2.0",
